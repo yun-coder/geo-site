@@ -1,0 +1,234 @@
+body {
+  height: 340vh;
+  background: #201c18;
+}
+#back,
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#back,
+#another {
+  font-size: 14px;
+}
+#back:hover,
+#another:hover {
+  color: var(--gold);
+}
+#lang {
+  padding: 7px 11px;
+  background: #0e151e88;
+  border-radius: 24px;
+  white-space: nowrap;
+}
+.tools { gap: 12px; }
+.intro:not(.inner) h1 { color: var(--gold); font-style: italic; }
+@media(max-width: 375px) {
+  #back img { display: none; }
+  .tools { gap: 5px; }
+}
+.art img,
+.guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 72% 49%;
+}
+#hero {
+  object-position: var(--focus) 50%;
+}
+#closeup {
+  opacity: 0;
+  object-position: 72% 50%;
+}
+.olea {
+  --focus: 77%;
+  --ink: 27, 18, 8;
+}
+.forma {
+  --focus: 64%;
+  --ink: 5, 18, 30;
+}
+.pulse {
+  --focus: 74%;
+  --ink: 48, 10, 4;
+}
+h1, h2 {
+  width: fit-content;
+}
+#action {
+  min-width: 158px;
+  justify-content: center;
+}
+.shade {
+  background:
+    linear-gradient(90deg, rgba(var(--ink), 0.84), rgba(var(--ink), 0.63) 33%, transparent 67%),
+    linear-gradient(#0f111cd9, transparent 27%, transparent 70%, #0d101bd9);
+}
+.plan .guide {
+  background:
+    repeating-linear-gradient(90deg, #fff5 0 1px, transparent 1px 10vw),
+    repeating-linear-gradient(#fff5 0 1px, transparent 1px 10vh);
+}
+.plan .art img {
+  filter: grayscale(1);
+}
+h1 {
+  font-size: min(11.5vw, 19vh);
+  margin-bottom: 2vh;
+}
+section.inner h1 {
+  font-size: min(5.5vw, 9vh);
+  letter-spacing: -0.035em;
+}
+:lang(en) section.inner h1 {
+  font-size: min(6.4vw, 10vh);
+}
+.intro p {
+  max-width: 35vw;
+}
+.feedback {
+  font-size: 14px;
+  margin-top: 14px;
+}
+#reset {
+  color: var(--gold);
+  text-decoration: underline;
+}
+.feedback:has(output:empty) {
+  display: none;
+}
+#action.playing:after {
+  content: '';
+  width: 30px;
+  height: 16px;
+  background: repeating-linear-gradient(90deg, #312211 0 2px, transparent 2px 5px);
+  animation: beat 0.4s alternate infinite;
+}
+@keyframes beat {
+  to {
+    transform: scaleY(0.24);
+  }
+}
+@media (max-width: 800px), (max-aspect-ratio: 4/5) {
+  .pulse .shade::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 85% 26% at 10% 48%, #230d097a, transparent);
+  }
+  .art img {
+    height: 76%;
+    transform-origin: center 30%;
+  }
+  .shade {
+    background: linear-gradient(
+      #050913ae,
+      transparent 19%,
+      rgba(var(--ink), 0.18) 33%,
+      rgba(var(--ink), 0.93) 66%,
+      rgb(var(--ink)) 76%
+    );
+  }
+  h1 {
+    font-size: min(20vw, 13vh);
+  }
+  section.inner h1,
+  :lang(en) section.inner h1 {
+    font-size: min(10vw, 8vh);
+    white-space: normal;
+  }
+  .intro p {
+    max-width: 100%;
+    font-size: 14px;
+  }
+  #back,
+  #another {
+    font-size: 12px;
+  }
+  #back {
+    gap: 5px;
+  }
+  #back img {
+    width: 25px;
+  }
+  figcaption button {
+    padding: 10px min(3vw, 16px);
+  }
+  .actions {
+    gap: 18px;
+    margin-top: 2vh;
+  }
+  .feedback {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 600px) {
+  .outline {
+    display: flex;
+    padding: 6px 12px;
+  }
+  #back img {
+    display: none;
+  }
+  h1 {
+    font-size: 13vh;
+  }
+  section.inner h1,
+  :lang(en) section.inner h1 {
+    font-size: 8vh;
+  }
+  .intro p {
+    display: block;
+    font-size: 13px;
+  }
+  .art img {
+    height: 100%;
+  }
+  .shade {
+    background:
+      linear-gradient(90deg, rgba(var(--ink), 0.87), rgba(var(--ink), 0.55) 60%, transparent),
+      linear-gradient(#0006, transparent 30%, transparent 70%, #0007);
+  }
+  nav {
+    bottom: auto;
+    top: 10px;
+  }
+  figcaption button {
+    padding: 6px 8px;
+  }
+  .intro p {
+    max-width: 55%;
+  }
+}
+@media (max-width: 700px) and (max-height: 600px) {
+  nav {
+    top: auto;
+    bottom: 8px;
+  }
+  footer {
+    display: none;
+  }
+  main {
+    inset: 15% 0;
+  }
+  .intro p {
+    max-width: 100%;
+  }
+  .outline {
+    font-size: 11px;
+  }
+  .actions {
+    font-size: 12px;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #action.playing:after {
+    animation: none;
+  }
+}

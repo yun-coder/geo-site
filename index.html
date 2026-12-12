@@ -1,122 +1,205 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Convert CSV coordinates to GeoJSON in your browser. Preview your points, check columns and download a map-ready file with GeoSuite.">
-  <title>GeoSuite — CSV to GeoJSON converter</title>
-  <link rel="icon" href="assets/logo.svg">
-  <meta property="og:image" content="assets/preview.jpg">
-  <link rel="preload" href="assets/alpine.webp" as="image">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="app.js"></script>
-  <script defer src="scene.js"></script>
-  <script defer src="assets/liquid-glass.js"></script>
-  <script defer src="glass.js"></script>
-</head>
-<body>
-  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
-    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-    <symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1.2"/></symbol>
-    <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
-    <symbol id="peak" viewBox="0 0 24 24"><path d="m1 20 7-13 3.5 6L16 4l7 16ZM8 20l4-8m2-3 2 2 2-2"/></symbol>
-    <symbol id="contour" viewBox="0 0 24 24"><path d="M2 13C1 9 6 9 8 5c3-6 13-3 13 3 0 4-4 5-5 9-2 8-13 4-14-4Z M6 13c0-3 3-2 5-6 2-3 8-1 6 2-1 2-4 3-4 6-1 5-7 2-7-2Z"/></symbol>
-    <symbol id="map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/></symbol>
-    <symbol id="file" viewBox="0 0 24 24"><path d="M4 4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM14 2v6h6M8 12h8m-8 4h8m-5-4v7"/></symbol>
-    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c4 3 6 3 9 4 0 9-2 12-9 16C5 18 3 15 3 6q5-1 9-4Z M8 12l3 3 5-6"/></symbol>
-    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
-  </svg>
-  <main>
-    <section class="cover" id="overview" aria-labelledby="main-title">
-      <div class="contours" aria-hidden="true"></div>
-      <header class="shell">
-        <a class="brand" href="#overview"><img src="assets/logo.svg" alt="">GeoSuite</a>
-        <nav id="menu" aria-label="Main">
-          <a href="#overview" aria-current="page">Overview</a>
-          <a href="#converter">Converter</a>
-          <a href="#how">How it works</a>
-          <a href="#faq">FAQ</a>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Leon 的世界 | 中英文独立站设计与开发</title>
+    <meta
+      name="description"
+      content="我是 Leon，拥有 8 年前端开发经验，为国内与出海品牌打造中英文独立站。体验原创模板，咨询项目排期与报价。"
+    />
+    <meta name="theme-color" content="#101923" />
+    <link rel="icon" href="assets/beacon.svg" />
+    <link rel="preload" as="image" href="assets/co.webp" />
+    <link rel="stylesheet" href="world.css" />
+    <script defer src="assets/liquid-glass.js"></script>
+    <script defer src="world.js"></script>
+    <script defer src="tide-glass.js"></script>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="art" aria-hidden="true">
+        <div class="world coast">
+          <img fetchpriority="high" src="assets/co.webp" alt="" /><canvas></canvas>
+        </div>
+        <div class="world room">
+          <img src="assets/desk.webp" alt="" />
+          <div class="night"></div>
+        </div>
+        <div class="world branches"><img src="assets/needles.webp" alt="" /></div>
+        <div class="shade"></div>
+      </div>
+      <header>
+        <a class="brand" href="#home"
+          ><img src="assets/beacon.svg" alt="" width="37" height="37" />Leon<span>.</span></a
+        >
+        <nav aria-label="Chapters">
+          <figure>
+            <figcaption>
+              <button data-view="home" aria-pressed="true" data-en="Home">首页</button>
+              <button data-view="process" aria-pressed="false" data-en="Studio">工作室</button>
+              <button data-view="work" aria-pressed="false" data-en="Templates">模板展厅</button>
+              <button data-view="about" aria-pressed="false" data-en="Contact">联系我</button>
+            </figcaption>
+          </figure>
         </nav>
-        <a class="btn dark" href="#converter">Open converter <svg><use href="#up-right"/></svg></a>
-        <button id="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+        <div class="tools">
+          <button id="lang" aria-label="Switch language / 切换语言">中 / EN</button
+          ><button data-contact class="outline"><span data-en="Let’s talk">聊聊项目</span> ↗</button>
+        </div>
       </header>
-      <div class="hero shell">
-        <div class="intro">
-          <div class="eyebrow"><svg><use href="#cross"/></svg> Geospatial toolkit</div>
-          <h1 id="main-title">Location data,<br><span>made simple.</span></h1>
-          <p>Turn CSV coordinates into map-ready GeoJSON in seconds, right in your browser.</p>
+      <main>
+        <section class="intro">
+          <div class="eyebrow"><i></i><span data-en="AVAILABLE FOR NEW PROJECTS">开放接单中</span></div>
+          <h1>Leon’s <em>World</em></h1>
+          <h2 data-en="Bilingual websites for global brands.">为国内与出海品牌打造中英文独立站</h2>
+          <p
+            data-en="I’m Leon, a front-end engineer with 8 years of experience. I take your site from the first sketch to launch."
+          >
+            我是 Leon，拥有 8 年前端开发经验。<br />从第一张草图到网站上线，始终由我与你对接。
+          </p>
           <div class="actions">
-            <a class="btn primary" href="#converter">Start converting <svg><use href="#right"/></svg></a>
-            <button class="btn sample"><svg><use href="#file"/></svg>Try sample</button>
+            <a class="primary" href="#work"><span data-en="Explore templates">浏览模板</span> ↗</a
+            ><button data-contact class="line"><span data-en="Start a project">发起项目</span> →</button>
           </div>
-          <div class="note"><svg><use href="#shield"/></svg> Free to use <i></i> No sign-up <i></i> 100% local</div>
-        </div>
-        <figure>
-          <div id="scene" role="img" aria-label="Exploded view of an alpine valley, elevation contours and a street map">
-            <img src="assets/alpine.webp" class="poster" alt="">
+        </section>
+        <section class="studio" inert>
+          <div class="eyebrow">02 &nbsp; / &nbsp; THE STUDIO</div>
+          <h2 data-en="Inside the <em>studio.</em>">走进工作室</h2>
+          <p
+            data-en="What should a visitor do first? We’ll design the journey around that single action."
+          >
+            询价、预约，还是直接购买？先确定访客最重要的一步，再围绕它设计整个网站。
+          </p>
+          <div class="steps">
+            <details name="process" open>
+              <summary data-en="01　Audience & structure">01　定位与内容</summary>
+              <p
+                data-en="We map your audience, languages and key pages. You get a sitemap and a checklist of the assets we need."
+              >
+                一起梳理目标市场、语言和产品，确定页面结构。你会拿到一份站点地图和素材清单。
+              </p>
+            </details>
+            <details name="process">
+              <summary data-en="02　Design & prototype">02　设计与原型</summary>
+              <p
+                data-en="Try the homepage on your phone and desktop. We refine the layout, motion and enquiry path before building the rest."
+              >
+                在手机和电脑上试用首页原型。先确认排版、动效和询盘路径，再展开其余页面。
+              </p>
+            </details>
+            <details name="process">
+              <summary data-en="03　Development & launch">03　开发与上线</summary>
+              <p
+                data-en="I check performance, search metadata and enquiry delivery, connect the domain and hand over source files and editing notes."
+              >
+                检查加载性能、搜索摘要和询盘送达，绑定域名后交付源码与更新说明。
+              </p>
+            </details>
           </div>
-          <div class="coordinates"><svg><use href="#cross"/></svg>46.5763° N &nbsp; 12.2952° E</div>
-          <figcaption aria-label="Illustration layers">
-            <button aria-pressed="true" data-view="all"><svg><use href="#stack"/></svg>All layers</button>
-            <button aria-pressed="false" data-view="terrain"><svg><use href="#peak"/></svg>Terrain</button>
-            <button aria-pressed="false" data-view="contours"><svg><use href="#contour"/></svg>Contours</button>
-            <button aria-pressed="false" data-view="streets"><svg><use href="#map"/></svg>Streets</button>
-          </figcaption>
-        </figure>
-        <a class="scroll" href="#converter"><span><svg><use href="#right"/></svg></span>Scroll to explore</a>
-      </div>
-    </section>
-    <section class="shell section" id="converter">
-      <div class="eyebrow"><svg><use href="#file"/></svg>Converter</div>
-      <div class="heading">
-        <h2>CSV to GeoJSON<span>.</span></h2>
-        <button class="sample link">Use sample CSV <svg><use href="#up-right"/></svg></button>
-      </div>
-      <div class="workspace">
-        <div class="source">
-          <h3>1. Choose a CSV file</h3>
-          <label id="dropzone">
-            <input id="file-input" type="file" accept=".csv,text/csv">
-            <svg><use href="#upload"/></svg>
-            <strong id="file-title">Drop your CSV here or browse files</strong>
-            <small id="file-subtitle">Comma-separated values · Up to 10 MB</small>
-          </label>
-          <div class="table-header"><b id="sample-status">Example format</b><small id="count"></small></div>
-          <div class="table-scroll"><table><thead></thead><tbody></tbody></table></div>
+        </section>
+        <section class="show" inert>
+          <div class="eyebrow">03 &nbsp; / &nbsp; DESIGN COLLECTION</div>
+          <h2 data-en="Template <em>gallery.</em>">模板展厅</h2>
+          <p
+            data-en="Three original concepts. Try a live demo and bring your favourite design into the brief."
+          >
+            三套原创概念模板。打开演示，选一套作为你的网站起点。
+          </p>
+          <div class="grid">
+            <div>
+              <img src="assets/olea.webp" alt="" /><a href="demo.html?site=0"
+                ><strong>Olea</strong><small data-en="Skincare shop">护肤电商</small><b>↗</b></a
+              >
+            </div>
+            <div>
+              <img src="assets/forma.webp" alt="" /><a href="demo.html?site=1"
+                ><strong>Forma</strong><small data-en="Architecture studio">建筑事务所</small
+                ><b>↗</b></a
+              >
+            </div>
+            <div>
+              <img src="assets/pulse.webp" alt="" /><a href="demo.html?site=2"
+                ><strong>Pulse</strong><small data-en="Audio launch">耳机新品发布</small><b>↗</b></a
+              >
+            </div>
+          </div>
+        </section>
+        <section class="end" inert>
+          <div class="eyebrow">04 &nbsp; / &nbsp; CONTACT</div>
+          <h2 data-en="What’s your<br><em>next project?</em>">下一个项目，<br />一起做。</h2>
+          <p
+            data-en="Send a website you like, your market and a launch date. I’ll work out the scope, timeline and quote with you."
+          >
+            发来你喜欢的网站、目标市场和计划上线的时间。我们一起确定项目范围、排期和报价。
+          </p>
+          <div class="actions">
+            <button class="primary" data-contact><span data-en="Write a brief">填写需求</span> ↗</button
+            ><a class="line" href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <div class="counter">
+          <span>01</span>
+          <div><div></div></div>
+          04
         </div>
-        <div class="output">
-          <h3>2. Check your coordinates</h3>
-          <label>Latitude<select id="lat-column" disabled><option>Waiting for a file</option></select></label>
-          <label>Longitude<select id="lng-column" disabled><option>Waiting for a file</option></select></label>
-          <p id="summary" aria-live="polite">Choose a file to detect coordinate columns.</p>
-          <button class="btn primary" id="convert-button" disabled><svg><use href="#upload"/></svg>Download GeoJSON</button>
-          <p class="note"><svg><use href="#shield"/></svg>Your file stays on this device.</p>
+        <button id="next">
+          <span data-en="Scroll to explore">向下探索</span
+          ><svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path d="M12 2v19m-7-7 7 7 7-7" />
+          </svg>
+        </button>
+        <button id="sound" aria-pressed="false">
+          <svg
+            viewBox="0 0 32 24"
+            width="30"
+            height="24"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M2 10v4m5-8v12m5-15v18m5-13v8m5-11v14m5-10v6" /></svg
+          ><span data-en="Sound off">海声关</span>
+        </button>
+      </footer>
+    </div>
+    <dialog>
+      <form>
+        <button type="button" class="close" aria-label="Close">×</button>
+        <label>LEON’S WORLD / BRIEF</label>
+        <h3 data-en="Tell me about your site">聊聊你的独立站</h3>
+        <select aria-label="Template">
+          <option data-en="Custom website">定制独立站</option>
+          <option>Olea</option>
+          <option>Forma</option>
+          <option>Pulse</option>
+        </select>
+        <textarea
+          required
+          maxlength="1000"
+          rows="5"
+          aria-label="Project brief"
+          placeholder="你的产品、目标市场、预算和计划上线时间…"
+        ></textarea>
+        <p data-en="Open your email app to send, or copy the brief and email me at">
+          请在邮件应用中确认发送，或复制需求后发至
+        </p>
+        <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
+        <div class="row">
+          <button class="pill blue" data-en="Open email ↗">打开邮件 ↗</button
+          ><button class="pill outline" type="button" id="copy" data-en="Copy brief">复制需求</button>
         </div>
-      </div>
-      <div id="feedback" role="status"></div>
-    </section>
-    <section class="section" id="how">
-      <div class="shell">
-        <div class="eyebrow"><svg><use href="#stack"/></svg>How it works</div>
-        <h2>From rows to map points<span>.</span></h2>
-        <div class="steps">
-          <article><svg><use href="#file"/></svg><h3>01 &nbsp; Import a spreadsheet</h3><p>Save your spreadsheet as a CSV with a header row and one location per row.</p></article>
-          <article><svg><use href="#cross"/></svg><h3>02 &nbsp; Match the columns</h3><p>Check the detected latitude and longitude. Use decimal degrees, such as 46.5763 and 12.2952.</p></article>
-          <article><svg><use href="#map"/></svg><h3>03 &nbsp; Export the points</h3><p>Download a GeoJSON FeatureCollection to open in QGIS or use in a web map. Other columns stay with each point.</p></article>
-        </div>
-      </div>
-    </section>
-    <section class="section shell" id="faq">
-      <h2>FAQ<span>.</span></h2>
-      <div>
-        <details><summary>Where does my data go?</summary><p>Your browser reads the CSV and creates your GeoJSON locally. GeoSuite never uploads the file or stores a copy. Reload the page to clear your session.</p></details>
-        <details><summary>Which coordinates can I use?</summary><p>Use WGS 84 decimal degrees. Latitude must be between −90 and 90, and longitude between −180 and 180. For west or south, use a minus sign. GeoJSON puts longitude first.</p></details>
-        <details><summary>What happens to invalid rows?</summary><p>The converter counts rows with missing or out-of-range coordinates and skips them on export. You can correct the source file and select it again.</p></details>
-        <details><summary>Can I keep names and other columns?</summary><p>Yes. Each extra column becomes a text property on its point. Give each column a unique header so the properties are easy to identify.</p></details>
-      </div>
-    </section>
-  </main>
-  <footer class="shell"><a class="brand" href="#overview"><img src="assets/logo.svg" alt="">GeoSuite</a><small>© 2026 GeoSuite</small><a href="#overview">Back to top ↑</a></footer>
-</body>
+        <output></output>
+      </form>
+    </dialog>
+  </body>
 </html>
