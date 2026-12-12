@@ -1,180 +1,122 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f7f4" />
-    <meta
-      name="description"
-      content="Convert latitude and longitude CSV files to GeoJSON in your browser. Your location data stays on your device."
-    />
-    <title>GeoSuite — Make location data useful</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.js" defer></script>
-  </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="#top" aria-label="GeoSuite home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none">
-            <path d="M16 3.5 27 9.75v12.5L16 28.5 5 22.25V9.75L16 3.5Z" stroke="currentColor" stroke-width="1.6" />
-            <path d="m5.5 10 10.5 6 10.5-6M16 16v12" stroke="currentColor" stroke-width="1.6" />
-            <circle cx="16" cy="16" r="2.4" fill="currentColor" />
-          </svg>
-        </span>
-        <span class="brand-name">geo<span>suite</span></span>
-      </a>
-      <nav class="topnav" aria-label="Main navigation">
-        <a href="#tools">Tools</a>
-        <a href="#how-it-works">How it works</a>
-      </nav>
-      <a class="nav-cta" href="#converter">Open converter <span aria-hidden="true">↗</span></a>
-    </header>
-
-    <main id="top">
-      <section class="hero shell">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> A simpler way to work with location data</div>
-          <h1>Make your location data <span>useful.</span></h1>
-          <p class="hero-lede">Small, thoughtful tools for people who work with places. Start by turning a spreadsheet of coordinates into GeoJSON — right in your browser.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#converter">Try the CSV converter <span aria-hidden="true">↓</span></a>
-            <span class="no-account"><span class="check-icon">✓</span> Free to use. No account needed.</span>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert CSV coordinates to GeoJSON in your browser. Preview your points, check columns and download a map-ready file with GeoSuite.">
+  <title>GeoSuite — CSV to GeoJSON converter</title>
+  <link rel="icon" href="assets/logo.svg">
+  <meta property="og:image" content="assets/preview.jpg">
+  <link rel="preload" href="assets/alpine.webp" as="image">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="assets/liquid-glass.js"></script>
+  <script defer src="glass.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+    <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="peak" viewBox="0 0 24 24"><path d="m1 20 7-13 3.5 6L16 4l7 16ZM8 20l4-8m2-3 2 2 2-2"/></symbol>
+    <symbol id="contour" viewBox="0 0 24 24"><path d="M2 13C1 9 6 9 8 5c3-6 13-3 13 3 0 4-4 5-5 9-2 8-13 4-14-4Z M6 13c0-3 3-2 5-6 2-3 8-1 6 2-1 2-4 3-4 6-1 5-7 2-7-2Z"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M4 4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM14 2v6h6M8 12h8m-8 4h8m-5-4v7"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c4 3 6 3 9 4 0 9-2 12-9 16C5 18 3 15 3 6q5-1 9-4Z M8 12l3 3 5-6"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  </svg>
+  <main>
+    <section class="cover" id="overview" aria-labelledby="main-title">
+      <div class="contours" aria-hidden="true"></div>
+      <header class="shell">
+        <a class="brand" href="#overview"><img src="assets/logo.svg" alt="">GeoSuite</a>
+        <nav id="menu" aria-label="Main">
+          <a href="#overview" aria-current="page">Overview</a>
+          <a href="#converter">Converter</a>
+          <a href="#how">How it works</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="btn dark" href="#converter">Open converter <svg><use href="#up-right"/></svg></a>
+        <button id="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+      </header>
+      <div class="hero shell">
+        <div class="intro">
+          <div class="eyebrow"><svg><use href="#cross"/></svg> Geospatial toolkit</div>
+          <h1 id="main-title">Location data,<br><span>made simple.</span></h1>
+          <p>Turn CSV coordinates into map-ready GeoJSON in seconds, right in your browser.</p>
+          <div class="actions">
+            <a class="btn primary" href="#converter">Start converting <svg><use href="#right"/></svg></a>
+            <button class="btn sample"><svg><use href="#file"/></svg>Try sample</button>
           </div>
-          <div class="hero-proof">
-            <span class="proof-icon" aria-hidden="true">⌁</span>
-            <span><strong>Your files stay yours.</strong> Processing happens locally in your browser.</span>
+          <div class="note"><svg><use href="#shield"/></svg> Free to use <i></i> No sign-up <i></i> 100% local</div>
+        </div>
+        <figure>
+          <div id="scene" role="img" aria-label="Exploded view of an alpine valley, elevation contours and a street map">
+            <img src="assets/alpine.webp" class="poster" alt="">
           </div>
+          <div class="coordinates"><svg><use href="#cross"/></svg>46.5763° N &nbsp; 12.2952° E</div>
+          <figcaption aria-label="Illustration layers">
+            <button aria-pressed="true" data-view="all"><svg><use href="#stack"/></svg>All layers</button>
+            <button aria-pressed="false" data-view="terrain"><svg><use href="#peak"/></svg>Terrain</button>
+            <button aria-pressed="false" data-view="contours"><svg><use href="#contour"/></svg>Contours</button>
+            <button aria-pressed="false" data-view="streets"><svg><use href="#map"/></svg>Streets</button>
+          </figcaption>
+        </figure>
+        <a class="scroll" href="#converter"><span><svg><use href="#right"/></svg></span>Scroll to explore</a>
+      </div>
+    </section>
+    <section class="shell section" id="converter">
+      <div class="eyebrow"><svg><use href="#file"/></svg>Converter</div>
+      <div class="heading">
+        <h2>CSV to GeoJSON<span>.</span></h2>
+        <button class="sample link">Use sample CSV <svg><use href="#up-right"/></svg></button>
+      </div>
+      <div class="workspace">
+        <div class="source">
+          <h3>1. Choose a CSV file</h3>
+          <label id="dropzone">
+            <input id="file-input" type="file" accept=".csv,text/csv">
+            <svg><use href="#upload"/></svg>
+            <strong id="file-title">Drop your CSV here or browse files</strong>
+            <small id="file-subtitle">Comma-separated values · Up to 10 MB</small>
+          </label>
+          <div class="table-header"><b id="sample-status">Example format</b><small id="count"></small></div>
+          <div class="table-scroll"><table><thead></thead><tbody></tbody></table></div>
         </div>
-        <div class="hero-art" aria-label="Abstract map illustration with a plotted location">
-          <div class="map-card map-card-back"></div>
-          <div class="map-card map-card-front">
-            <div class="map-label map-label-top">40° 42′ 46″ N</div>
-            <div class="map-label map-label-side">74° 00′ 21″ W</div>
-            <svg class="map-lines" viewBox="0 0 520 400" role="img" aria-label="Stylized street map">
-              <path d="M-20 77 104 93 180 54 254 77 332 29 534 54M-14 141l97 23 78-20 89 33 92-15 177 49M-14 231l103-15 62 27 92-13 77 31 82-22 108 40M-20 329l123-25 70 18 84-24 83 32 99-24 80 20M80-20l7 123 31 62-18 87 30 168M191-20l-15 75 21 87-15 85 21 89-9 104M301-20l31 49-15 110 21 72-23 96 22 111M412-20l-16 74 22 97-17 102 24 87-14 83" />
-              <path class="map-water" d="M-10 284c79-42 127-52 195-27s93 39 149 22 99-45 201-23" />
-              <path class="map-route" d="m86 306 42-81 77-29 58-65 92-21 51-67" />
-            </svg>
-            <div class="map-pin"><span></span></div>
-            <div class="map-chip"><span class="chip-pulse"></span> Point detected</div>
-            <div class="map-coordinates"><span>LAT / LNG</span><strong>40.7128, −74.0060</strong></div>
-            <div class="map-scale"><span></span><span>2 km</span></div>
-          </div>
-          <div class="float-tag"><span class="file-icon">{ }</span><span><b>GeoJSON</b><small>Ready to export</small></span><span class="tag-check">✓</span></div>
-          <div class="hero-orbit orbit-one"></div>
-          <div class="hero-orbit orbit-two"></div>
+        <div class="output">
+          <h3>2. Check your coordinates</h3>
+          <label>Latitude<select id="lat-column" disabled><option>Waiting for a file</option></select></label>
+          <label>Longitude<select id="lng-column" disabled><option>Waiting for a file</option></select></label>
+          <p id="summary" aria-live="polite">Choose a file to detect coordinate columns.</p>
+          <button class="btn primary" id="convert-button" disabled><svg><use href="#upload"/></svg>Download GeoJSON</button>
+          <p class="note"><svg><use href="#shield"/></svg>Your file stays on this device.</p>
         </div>
-      </section>
-
-      <section id="converter" class="converter-section">
-        <div class="shell">
-          <div class="section-heading converter-heading">
-            <div>
-              <div class="eyebrow"><span class="eyebrow-number">01</span> FIRST TOOL</div>
-              <h2>CSV to GeoJSON</h2>
-              <p>Turn rows with latitude and longitude into features you can use in GIS tools, maps, and apps.</p>
-            </div>
-            <button class="text-button" id="sample-button" type="button">Try a sample file <span aria-hidden="true">→</span></button>
-          </div>
-
-          <div class="converter-card">
-            <div class="converter-main">
-              <div class="converter-topline">
-                <div class="step-title"><span class="step-badge">1</span><span>Choose a CSV file</span></div>
-                <span class="format-pill">.CSV <span>→</span> .GEOJSON</span>
-              </div>
-              <label class="dropzone" id="dropzone" for="file-input">
-                <input id="file-input" type="file" accept=".csv,text/csv" />
-                <span class="upload-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4.5 15.5v3A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                </span>
-                <strong id="file-title">Drop your CSV here</strong>
-                <span id="file-subtitle">or <span class="browse-link">browse files</span> from your device</span>
-                <span class="file-limit">CSV files up to 10 MB</span>
-              </label>
-
-              <div class="or-divider"><span>OR</span></div>
-              <div class="sample-preview">
-                <div class="sample-heading"><span class="step-badge step-badge-muted">↳</span><span>See the expected format</span><span class="sample-status" id="sample-status">Example</span></div>
-                <div class="table-scroll">
-                  <table>
-                    <thead><tr><th>name</th><th>latitude</th><th>longitude</th><th>category</th></tr></thead>
-                    <tbody id="sample-rows">
-                      <tr><td>Central Park</td><td>40.7829</td><td>-73.9654</td><td>Park</td></tr>
-                      <tr><td>Times Square</td><td>40.7580</td><td>-73.9855</td><td>Landmark</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <aside class="converter-side">
-              <div class="step-title"><span class="step-badge">2</span><span>Check your columns</span></div>
-              <p class="side-help">We’ll detect latitude and longitude columns automatically. You can change them after choosing a file.</p>
-              <div class="select-field"><label for="lat-column">Latitude</label><select id="lat-column" disabled><option>Waiting for a file</option></select></div>
-              <div class="select-field"><label for="lng-column">Longitude</label><select id="lng-column" disabled><option>Waiting for a file</option></select></div>
-              <div class="conversion-summary" id="conversion-summary" aria-live="polite">
-                <span class="summary-mark">◎</span><span>Upload a CSV to see a preview of your data.</span>
-              </div>
-              <button class="button button-convert" id="convert-button" type="button" disabled>Convert to GeoJSON <span aria-hidden="true">→</span></button>
-              <p class="privacy-note"><span aria-hidden="true">◈</span> Your file never leaves this device.</p>
-            </aside>
-          </div>
-          <div class="converter-feedback" id="feedback" role="status" aria-live="polite"></div>
+      </div>
+      <div id="feedback" role="status"></div>
+    </section>
+    <section class="section" id="how">
+      <div class="shell">
+        <div class="eyebrow"><svg><use href="#stack"/></svg>How it works</div>
+        <h2>From rows to map points<span>.</span></h2>
+        <div class="steps">
+          <article><svg><use href="#file"/></svg><h3>01 &nbsp; Import a spreadsheet</h3><p>Save your spreadsheet as a CSV with a header row and one location per row.</p></article>
+          <article><svg><use href="#cross"/></svg><h3>02 &nbsp; Match the columns</h3><p>Check the detected latitude and longitude. Use decimal degrees, such as 46.5763 and 12.2952.</p></article>
+          <article><svg><use href="#map"/></svg><h3>03 &nbsp; Export the points</h3><p>Download a GeoJSON FeatureCollection to open in QGIS or use in a web map. Other columns stay with each point.</p></article>
         </div>
-      </section>
-
-      <section id="how-it-works" class="how-section shell">
-        <div class="section-heading">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-number">02</span> BUILT FOR REAL WORK</div>
-            <h2>Useful by design.</h2>
-          </div>
-          <p class="heading-aside">Location data shouldn't need a complicated workflow. GeoSuite keeps the small jobs simple.</p>
-        </div>
-        <div class="benefit-grid" id="tools">
-          <article class="benefit-card">
-            <span class="benefit-icon icon-green"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 19 6v5.3c0 4.7-3.1 7.8-7 9.2-3.9-1.4-7-4.5-7-9.2V6l7-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <h3>Private by default</h3>
-            <p>Your CSV is read locally. It isn’t sent to a server or stored in an account.</p>
-          </article>
-          <article class="benefit-card">
-            <span class="benefit-icon icon-blue"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16M4 12h16M4 16.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="18" cy="16.5" r="2" stroke="currentColor" stroke-width="1.5"/></svg></span>
-            <h3>Keep your attributes</h3>
-            <p>Names, categories, and other columns are preserved as GeoJSON properties.</p>
-          </article>
-          <article class="benefit-card">
-            <span class="benefit-icon icon-violet"><svg viewBox="0 0 24 24" fill="none"><path d="M6 4.5h8l4 4v11H6v-15Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 4.5v4h4M9 13h6M9 16h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-            <h3>Ready to use</h3>
-            <p>Download a standard GeoJSON FeatureCollection for your mapping workflow.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="tagline-section" aria-label="GeoSuite benefit">
-        <div class="tagline-inner shell">
-          <p class="eyebrow">LESS CLEANUP. MORE CLARITY.</p>
-          <h2 class="tagline-reveal">Your data has places to go.<br /><span>Get it there, without the busywork.</span></h2>
-        </div>
-      </section>
-
-      <section class="next-section">
-        <div class="shell next-inner">
-          <div class="next-icon" aria-hidden="true">⌖</div>
-          <div><div class="eyebrow">A TOOLBOX THAT GROWS WITH YOU</div><h2>One less data chore.</h2><p>More focused tools for working with geospatial data are on the way.</p></div>
-          <a class="button button-light" href="#converter">Start with CSV <span aria-hidden="true">↑</span></a>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer shell">
-      <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.75v12.5L16 28.5 5 22.25V9.75L16 3.5Z" stroke="currentColor" stroke-width="1.6"/><path d="m5.5 10 10.5 6 10.5-6M16 16v12" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="2.4" fill="currentColor"/></svg></span><span class="brand-name">geo<span>suite</span></span></a>
-      <p>Tools for a world of coordinates.</p>
-      <span class="footer-copyright">© 2026 GeoSuite</span>
-    </footer>
-  </body>
+      </div>
+    </section>
+    <section class="section shell" id="faq">
+      <h2>FAQ<span>.</span></h2>
+      <div>
+        <details><summary>Where does my data go?</summary><p>Your browser reads the CSV and creates your GeoJSON locally. GeoSuite never uploads the file or stores a copy. Reload the page to clear your session.</p></details>
+        <details><summary>Which coordinates can I use?</summary><p>Use WGS 84 decimal degrees. Latitude must be between −90 and 90, and longitude between −180 and 180. For west or south, use a minus sign. GeoJSON puts longitude first.</p></details>
+        <details><summary>What happens to invalid rows?</summary><p>The converter counts rows with missing or out-of-range coordinates and skips them on export. You can correct the source file and select it again.</p></details>
+        <details><summary>Can I keep names and other columns?</summary><p>Yes. Each extra column becomes a text property on its point. Give each column a unique header so the properties are easy to identify.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="shell"><a class="brand" href="#overview"><img src="assets/logo.svg" alt="">GeoSuite</a><small>© 2026 GeoSuite</small><a href="#overview">Back to top ↑</a></footer>
+</body>
 </html>

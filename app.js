@@ -1,25 +1,18 @@
-const fileInput = document.querySelector("#file-input");
-const dropzone = document.querySelector("#dropzone");
-const fileTitle = document.querySelector("#file-title");
-const fileSubtitle = document.querySelector("#file-subtitle");
-const fileLimit = document.querySelector(".file-limit");
-const latSelect = document.querySelector("#lat-column");
-const lngSelect = document.querySelector("#lng-column");
-const convertButton = document.querySelector("#convert-button");
-const summary = document.querySelector("#conversion-summary");
-const feedback = document.querySelector("#feedback");
-const sampleButton = document.querySelector("#sample-button");
-const sampleStatus = document.querySelector("#sample-status");
-
-const sampleCsv = `name,latitude,longitude,category
+const byId = id => document.getElementById(id);
+const fileInput = byId("file-input");
+const dropzone = byId("dropzone");
+const latSelect = byId("lat-column");
+const lngSelect = byId("lng-column");
+const convertButton = byId("convert-button");
+const summary = byId("summary");
+const feedback = byId("feedback");
+const example = `name,latitude,longitude,category
 Central Park,40.7829,-73.9654,Park
 Times Square,40.7580,-73.9855,Landmark
 Brooklyn Bridge,40.7061,-73.9969,Landmark
 High Line,40.7480,-74.0048,Park`;
-
-let currentRows = [];
-let currentHeaders = [];
-let currentFilename = "locations.csv";
+let current = null;
+let request = 0;
 
 function parseCsv(text) {
   const rows = [];
@@ -61,203 +54,155 @@ function parseCsv(text) {
   if (rows.length < 2) throw new Error("Add a header row and at least one location.");
 
   const headers = rows[0].map((header, index) => header.trim() || `column_${index + 1}`);
-  const data = rows.slice(1).map((cells) => {
-    const record = {};
-    headers.forEach((header, index) => {
-      record[header] = (cells[index] ?? "").trim();
-    });
-    return record;
-  });
-  return { headers, data };
+
+  if (new Set(headers).size !== headers.length) throw new Error("Give each column a unique header.");
+  if (headers.length < 2) throw new Error("Include latitude and longitude in separate comma-separated columns.");
+  if (rows.some(row => row.length > headers.length)) throw new Error("A row contains more fields than the header. Check commas and quotes.");
+  return { headers, rows: rows.slice(1) };
 }
 
-function normalizeHeader(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+function preview({headers, rows}) {
+  for (const [section, data, tag] of [["thead", [headers], "th"], ["tbody", rows.slice(0, 4), "td"]]) {
+    const target = document.querySelector(section);
+    target.replaceChildren();
+    for (const row of data) {
+      const tr = document.createElement("tr");
+      for (let j = 0; j < Math.min(headers.length, 30); j++) {
+        const cell = document.createElement(tag);
+        cell.textContent = row[j] ?? "";
+        tr.append(cell);
+      }
+      target.append(tr);
+    }
+  }
 }
 
-function findColumn(headers, aliases) {
-  return headers.findIndex((header) => aliases.includes(normalizeHeader(header)));
-}
-
-function setFeedback(message, isError = false) {
-  feedback.textContent = message;
-  feedback.classList.toggle("error", isError);
-}
-
-function showRows(rows) {
-  const body = document.querySelector("#sample-rows");
-  body.replaceChildren();
-  rows.slice(0, 3).forEach((record) => {
-    const tr = document.createElement("tr");
-    Object.values(record).slice(0, 4).forEach((value) => {
-      const td = document.createElement("td");
-      td.textContent = value;
-      tr.append(td);
-    });
-    body.append(tr);
-  });
-}
-
-function fillSelect(select, headers, selectedIndex) {
-  select.replaceChildren();
-  headers.forEach((header, index) => {
-    const option = document.createElement("option");
-    option.value = String(index);
-    option.textContent = header;
-    select.append(option);
-  });
-  select.value = selectedIndex >= 0 ? String(selectedIndex) : "0";
+function fillSelect(select, aliases) {
+  const headers = current.headers;
+  const index = headers.findIndex(h => aliases.includes(h.toLowerCase().replace(/[ _-]/g, "")));
+  select.replaceChildren(new Option("Select column", ""));
+  const options = document.createDocumentFragment();
+  headers.forEach((h, i) => options.append(new Option(h, i)));
+  select.append(options);
+  select.value = index < 0 ? "" : String(index);
   select.disabled = false;
 }
 
-function loadCsv(text, filename) {
-  const parsed = parseCsv(text);
-  currentHeaders = parsed.headers;
-  currentRows = parsed.data;
-  currentFilename = filename;
+function load(text, name) {
+  current = { ...parseCsv(text), name };
+  const { rows, headers } = current;
+  fillSelect(latSelect, ["latitude", "lat", "y", "纬度"]);
+  fillSelect(lngSelect, ["longitude", "long", "lng", "lon", "x", "经度"]);
+  byId("file-title").textContent = name;
+  byId("file-subtitle").textContent = "Drop or choose another CSV to replace";
+  byId("sample-status").textContent = headers.length > 30 ? "Preview · first 30 columns" : "Preview";
+  byId("count").textContent = rows.length.toLocaleString() + " rows · " + headers.length + " columns";
+  preview(current);
+  validate();
+}
 
-  const latIndex = findColumn(currentHeaders, ["lat", "latitude", "y"]);
-  const lngIndex = findColumn(currentHeaders, ["lon", "lng", "long", "longitude", "x"]);
-  fillSelect(latSelect, currentHeaders, latIndex);
-  fillSelect(lngSelect, currentHeaders, lngIndex);
-  fileTitle.textContent = filename;
-  fileSubtitle.textContent = `${currentRows.length.toLocaleString()} rows · ${currentHeaders.length} columns`;
-  fileLimit.textContent = "Ready to preview";
-  sampleStatus.textContent = "Your file";
-  showRows(currentRows);
-  convertButton.disabled = false;
+function coordinates(row) {
+  const lat = row[latSelect.value]?.trim(), lng = row[lngSelect.value]?.trim();
+  const decimal = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+  if (!lat || !lng || !decimal.test(lat) || !decimal.test(lng) || Math.abs(+lat)>90 || Math.abs(+lng)>180) return null;
+  return [+lng,+lat];
+}
+
+function validate() {
+  feedback.textContent = "";
   feedback.classList.remove("error");
-  setFeedback("");
-  updateSummary();
-}
-
-function updateSummary() {
-  if (!currentRows.length) return;
-  const latHeader = currentHeaders[Number(latSelect.value)];
-  const lngHeader = currentHeaders[Number(lngSelect.value)];
-  const valid = currentRows.filter((row) => {
-    const lat = Number(row[latHeader]);
-    const lng = Number(row[lngHeader]);
-    return row[latHeader] !== "" && row[lngHeader] !== "" && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-  }).length;
-  summary.innerHTML = `<span class="summary-mark">◎</span><span><strong>${valid.toLocaleString()}</strong> valid locations · <strong>${currentRows.length.toLocaleString()}</strong> rows detected</span>`;
-}
-
-function convertToGeoJson() {
-  const latHeader = currentHeaders[Number(latSelect.value)];
-  const lngHeader = currentHeaders[Number(lngSelect.value)];
-  if (latHeader === lngHeader) {
-    setFeedback("Choose a different column for latitude and longitude.", true);
-    return;
+  let error;
+  if (!latSelect.value || !lngSelect.value) error = "Select both coordinate columns.";
+  else if (latSelect.value === lngSelect.value) error = "Choose different columns for latitude and longitude.";
+  let valid = 0;
+  if (!error) {
+    for (const row of current.rows) if (coordinates(row)) valid++;
+    if (!valid) error = "No valid coordinates found. Check the columns and decimal degrees.";
   }
+  const skipped = current.rows.length - valid;
+  summary.textContent = error || valid.toLocaleString() + (valid === 1 ? " valid point" : " valid points") +
+    (skipped ? " · " + skipped.toLocaleString() + " invalid " + (skipped === 1 ? "row" : "rows") + " will be skipped." : " · Ready to export");
+  summary.classList.toggle("error", !!error);
+  convertButton.disabled = !valid;
+}
 
-  const features = [];
-  let skipped = 0;
-  currentRows.forEach((row, index) => {
-    const latValue = row[latHeader];
-    const lngValue = row[lngHeader];
-    const latitude = Number(latValue);
-    const longitude = Number(lngValue);
-    if (latValue === "" || lngValue === "" || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
-      skipped += 1;
-      return;
-    }
-    const properties = { ...row };
-    delete properties[latHeader];
-    delete properties[lngHeader];
-    features.push({
-      type: "Feature",
-      id: index + 1,
-      properties,
-      geometry: { type: "Point", coordinates: [longitude, latitude] },
-    });
+function download() {
+  const {rows, headers, name} = current;
+  const fields = headers.map((h,i) => [h,i]).filter(([,i]) => i !== +latSelect.value && i !== +lngSelect.value);
+  const chunks = ['{"type":"FeatureCollection","features":['];
+  let count = 0;
+  rows.forEach((row,index) => {
+    const point = coordinates(row);
+    if (!point) return;
+    const properties = Object.fromEntries(fields.map(([h,i]) => [h, row[i] ?? ""]));
+    const feature = {type:"Feature", id:index+1, properties, geometry:{type:"Point",coordinates:point}};
+    chunks.push((count++ ? "," : "") + JSON.stringify(feature));
   });
-
-  if (!features.length) {
-    setFeedback("No valid coordinate rows found. Check the selected columns and make sure coordinates use decimal degrees.", true);
-    return;
-  }
-
-  const geojson = { type: "FeatureCollection", features };
-  const blob = new Blob([JSON.stringify(geojson, null, 2)], { type: "application/geo+json" });
-  const url = URL.createObjectURL(blob);
+  chunks.push("]}");
+  const url = URL.createObjectURL(new Blob(chunks, {type:"application/geo+json"}));
   const link = document.createElement("a");
   link.href = url;
-  link.download = currentFilename.replace(/\.csv$/i, "") + ".geojson";
-  document.body.append(link);
+  link.download = name.replace(/\.csv$/i, "") + ".geojson";
   link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  const skippedText = skipped ? ` ${skipped} invalid ${skipped === 1 ? "row was" : "rows were"} skipped.` : "";
-  setFeedback(`Done — ${features.length.toLocaleString()} ${features.length === 1 ? "location is" : "locations are"} in your GeoJSON file.${skippedText}`);
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  feedback.textContent = "Download started for " + link.download + ".";
 }
 
-function readFile(file) {
+async function readFile(file) {
   if (!file) return;
-  if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") {
-    setFeedback("Choose a .csv file to get started.", true);
-    return;
+  const id = ++request;
+  convertButton.disabled = true;
+  latSelect.disabled = lngSelect.disabled = true;
+  try {
+    if (!/\.csv$/i.test(file.name) && file.type !== "text/csv") throw new Error("Choose a CSV file.");
+    if (file.size > 10*1024*1024) throw new Error("Choose a CSV no larger than 10 MB.");
+    const text = await file.text();
+    if (id === request) load(text, file.name);
+  } catch (e) {
+    if (id !== request) return;
+    if (current) {
+      latSelect.disabled = lngSelect.disabled = false;
+      validate();
+    }
+    feedback.classList.add("error");
+    feedback.textContent = e.message + (current ? " The previous file is still selected." : "");
   }
-  if (file.size > 10 * 1024 * 1024) {
-    setFeedback("This file is larger than 10 MB. Try a smaller CSV export.", true);
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    try { loadCsv(String(reader.result), file.name); }
-    catch (error) { setFeedback(error.message || "This file could not be read as CSV.", true); }
-  };
-  reader.onerror = () => setFeedback("We couldn't read this file. Try choosing it again.", true);
-  reader.readAsText(file);
 }
 
-fileInput.addEventListener("change", (event) => readFile(event.target.files[0]));
-latSelect.addEventListener("change", updateSummary);
-lngSelect.addEventListener("change", updateSummary);
-convertButton.addEventListener("click", convertToGeoJson);
-sampleButton.addEventListener("click", () => {
-  try {
-    loadCsv(sampleCsv, "sample-locations.csv");
-    document.querySelector("#converter").scrollIntoView({ behavior: "smooth" });
-  } catch (error) {
-    setFeedback(error.message || "Unable to load the sample data.", true);
+preview(parseCsv(example));
+fileInput.addEventListener("change", () => {
+  readFile(fileInput.files[0]);
+  fileInput.value = "";
+});
+latSelect.addEventListener("change", validate);
+lngSelect.addEventListener("change", validate);
+convertButton.addEventListener("click", download);
+document.querySelectorAll(".sample").forEach(button => button.addEventListener("click", () => {
+  request++;
+  load(example, "sample-locations.csv");
+  byId("converter").scrollIntoView();
+}));
+for (const event of ["dragenter", "dragover", "dragleave", "drop"]) {
+  dropzone.addEventListener(event, e => {
+    e.preventDefault();
+    dropzone.classList.toggle("is-dragging", event === "dragenter" || event === "dragover");
+    if (event === "drop") readFile(e.dataTransfer.files[0]);
+  });
+}
+
+const menu = byId("menu");
+const toggle = byId("toggle");
+function menuOpen(value) {
+  toggle.setAttribute("aria-expanded", String(value));
+  menu.classList.toggle("open", value);
+}
+toggle.addEventListener("click", () => menuOpen(!menu.classList.contains("open")));
+document.addEventListener("click", e => {
+  if (!toggle.contains(e.target)) menuOpen(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && menu.classList.contains("open")) {
+    menuOpen(false);
+    toggle.focus();
   }
 });
-
-for (const eventName of ["dragenter", "dragover"]) {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.add("is-dragging");
-  });
-}
-for (const eventName of ["dragleave", "drop"]) {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.remove("is-dragging");
-  });
-}
-dropzone.addEventListener("drop", (event) => readFile(event.dataTransfer.files[0]));
-
-// Tagline heading: fade + rise once, when it scrolls into view.
-// Without JS or with reduced motion the heading stays visible by default.
-(() => {
-  const targets = document.querySelectorAll(".tagline-reveal");
-  if (!targets.length) return;
-  if (!("IntersectionObserver" in window)) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  targets.forEach((target) => target.classList.add("is-reveal-ready"));
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-revealed");
-        observer.unobserve(entry.target);
-      }
-    },
-    { threshold: 0.3, rootMargin: "0px 0px -12% 0px" }
-  );
-
-  targets.forEach((target) => observer.observe(target));
-})();
