@@ -67,6 +67,22 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const reduced = () => reduce.matches || params.has('reducedMotion')
 const still = () => reduced() || capture
 const compact = matchMedia('(max-width:800px),(max-aspect-ratio:4/5)')
+const monitor = $('.desktop')
+const evening = $('.evening')
+const screens = Array.from(document.querySelectorAll('.grid a'), (link, index) => {
+  const slide = new Image()
+  slide.alt = ''
+  slide.src = 'assets/screen-' + index + '-' + lang + '.webp'
+  slide.hidden = index !== 0
+  $('.display').append(slide)
+  function choose() {
+    screens.forEach((img, n) => img.hidden = n !== index)
+  }
+  link.addEventListener('mouseenter', choose)
+  link.addEventListener('focus', choose)
+  link.addEventListener('touchstart', choose, {passive:true})
+  return slide
+})
 const coast = $('.coast'),
   room = $('.room'),
   branches = $('.branches')
@@ -132,7 +148,8 @@ function paint() {
   const zoom = flat ? 0 : ease(t / 0.88)
   const door = flat ? Number(i > 0) : ease((t - 0.32) / 0.37)
   const gallery = ease(1 - Math.abs(t - 2) * 1.7)
-  const sunset = ease(t - 2.25)
+  const sunset = flat ? Number(i === 3) : ease((t-2.32)/.36)
+  const inside = flat ? Number(i >= 2) : ease((t-1.32)/.36)
   const drift = flat ? 0 : Math.max(0, t - 1)
   const x = still() ? 0 : dx,
     y = still() ? 0 : dy
@@ -141,25 +158,26 @@ function paint() {
   coast.style.visibility = door >= 1 ? 'hidden' : 'visible'
   coast.style.transform =
     'translate3d(' + (pan + x * 5) + 'px,' + y * 4 + 'px,0) scale(' + (1.035 + zoom * 0.65) + ')'
-  room.style.visibility = door === 0 ? 'hidden' : 'visible'
+  room.style.visibility = door === 0 || inside === 1 ? 'hidden' : 'visible'
   room.style.opacity = door
-  room.style.transform =
-    'translate3d(' +
-    (-spare * (mobile ? 0.36 + 0.06 * sunset : 0.05) + x * 9) +
-    'px,' +
-    y * 5 +
-    'px,0) scale(' +
-    (1.04 + (1 - door) * 0.14 + drift * 0.065) +
-    ')'
-  $('.night').style.opacity = sunset
-  branches.style.visibility = door >= 1 && sunset === 0 ? 'hidden' : 'visible'
-  branches.style.opacity = 1 - door + sunset * 0.75
+  room.style.transform = 'translate3d('+(-spare*(mobile ? .305 : .05)+x*8)+'px,'+y*5+'px,0) scale('+(1.035+drift*.145)+')'
+  monitor.style.visibility = inside === 0 || sunset === 1 ? 'hidden' : 'visible'
+  monitor.style.opacity = inside
+  const screenScale = mobile ? Math.max(.99,Math.min(1.15,.91*innerWidth/(coast.offsetWidth*.219))) : 1.43
+  const screenLeft = mobile ? -.154*coast.offsetWidth : .714*innerWidth-.5*innerWidth-.154*coast.offsetWidth
+  monitor.style.transformOrigin = '65.4% 57%'
+  monitor.style.transform = 'translate3d('+(screenLeft+x*6)+'px,'+ (mobile ? -innerHeight*.265 : y*6-26)+'px,0) scale('+(screenScale+(flat?0:(t-2)*.065))+')'
+  evening.style.visibility = sunset === 0 ? 'hidden' : 'visible'
+  evening.style.opacity = sunset
+  evening.style.transform = 'translate3d('+(-spare*(mobile ? .336 : .08)+x*7)+'px,'+y*6+'px,0) scale('+(1.04+(1-sunset)*.1)+')'
+  branches.style.visibility = door >= 1 ? 'hidden' : 'visible'
+  branches.style.opacity = 1 - door
   branches.style.transformOrigin = 'center'
   branches.style.transform =
     'translate3d(' + -x * 19 + 'px,' + -y * 12 + 'px,0) scale(' + (1.075 + (zoom - sunset) * 0.66) + ')'
   $('.shade').style.setProperty(
     '--dim',
-    0.12 * door + 0.45 * gallery + 0.15 * sunset + (mobile ? 0.23 * door : 0),
+    0.12 * door - 0.09 * gallery + (mobile ? 0.10 * (door-gallery) : 0),
   )
   const delta = t - i
   chapters[i].style.opacity = flat ? 1 : 1 - 0.22 * ease((Math.abs(delta) - 0.27) / 0.23)
