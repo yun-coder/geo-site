@@ -19,17 +19,24 @@ export async function onRequest({request, env}) {
   if (!hook && !create && !(body.action === 'capture' && /^[A-Z0-9]{10,32}$/.test(id)
     && request.headers.get('cookie')?.split(/; */).some(v=>v==='__Host-geo-order='+id || v==='__Host-geo-paid='+id))) return json({},400)
   const base = sandbox ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com'
+  let stage='oauth'
   try {
     const auth = await fetch(base+'/v1/oauth2/token', {method:'POST',
       headers:{Authorization:'Basic '+btoa(env.PAYPAL_CLIENT_ID+':'+env.PAYPAL_CLIENT_SECRET),
         'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'})
-    if (!auth.ok) throw Error('auth')
+    if (!auth.ok) return json({error:stage,status:auth.status},424)
     const {access_token} = await auth.json()
     async function api(path,data,key) {
+      stage=hook?'verify':create?'order':'payment'
       const res = await fetch(base+path,{method:data?'POST':'GET',
         headers:{Authorization:'Bearer '+access_token,'Content-Type':'application/json',
           ...(key?{'PayPal-Request-Id':key}:{})},body:JSON.stringify(data)})
-      if (!res.ok) throw Error('paypal '+res.status)
+      if (!res.ok) {
+        const detail=await res.json().catch(()=>({}))
+        const code=detail.details?.[0]?.issue || detail.name
+        throw Object.assign(new Error('upstream'),{status:res.status,
+          code:/^[A-Z_]{3,80}$/.test(code)?code:'UNKNOWN'})
+      }
       return res.json()
     }
     if (hook) {
@@ -82,6 +89,6 @@ export async function onRequest({request, env}) {
     return Response.json({receipt:capture.id,amount:capture.amount.value},{headers})
   } catch(e) {
     console.error('PayPal request failed', e.name)
-    return json({error:'unconfirmed'},502)
+    return json({error:stage,status:e.status,code:e.status?e.code:undefined},424)
   }
 }
