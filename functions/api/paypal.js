@@ -1,0 +1,75 @@
+const plans = { landing: '299.00', business: '999.00' }
+const json = (data, status = 200, headers = {}) =>
+  Response.json(data, {status, headers: {'Cache-Control':'no-store', ...headers}})
+
+export async function onRequest({request, env}) {
+  const url = new URL(request.url)
+  const sandbox = env.PAYPAL_MODE === 'sandbox'
+  const ready = !!(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET &&
+    (sandbox ? url.hostname !== 'geosuite.site' : url.origin === 'https://geosuite.site' && !env.PAYPAL_MODE))
+  if (request.method === 'GET') return json({plans, ready, sandbox})
+  if (!ready) return json({error:'offline'},503)
+  const hook = url.search === '?webhook'
+  if (request.method !== 'POST' || (!hook && request.headers.get('origin') !== url.origin)
+    || !request.headers.get('content-type')?.startsWith('application/json')) return json({},403)
+  const body = await request.json().catch(()=>null)
+  if (!body) return json({},400)
+  const id = body.id
+  const create = body.action === 'create' && typeof body.plan === 'string' && Object.hasOwn(plans,body.plan)
+  if (!hook && !create && !(body.action === 'capture' && /^[A-Z0-9]{10,32}$/.test(id)
+    && request.headers.get('cookie')?.split(/; */).includes('__Host-geo-order='+id))) return json({},400)
+  const base = sandbox ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com'
+  try {
+    const auth = await fetch(base+'/v1/oauth2/token', {method:'POST',
+      headers:{Authorization:'Basic '+btoa(env.PAYPAL_CLIENT_ID+':'+env.PAYPAL_CLIENT_SECRET),
+        'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'})
+    if (!auth.ok) throw Error('auth')
+    const {access_token} = await auth.json()
+    async function api(path,data,key) {
+      const res = await fetch(base+path,{method:data?'POST':'GET',
+        headers:{Authorization:'Bearer '+access_token,'Content-Type':'application/json',
+          ...(key?{'PayPal-Request-Id':key}:{})},body:JSON.stringify(data)})
+      if (!res.ok) throw Error('paypal '+res.status)
+      return res.json()
+    }
+    if (hook) {
+      if (!env.PAYPAL_WEBHOOK_ID) return json({},503)
+      const payload = {webhook_id:env.PAYPAL_WEBHOOK_ID,webhook_event:body}
+      for (const field of ['auth_algo','cert_url','transmission_id','transmission_sig','transmission_time']) {
+        payload[field]=request.headers.get('paypal-'+field.replaceAll('_','-'))
+        if (!payload[field]) return json({},400)
+      }
+      const check=await api('/v1/notifications/verify-webhook-signature',payload)
+      if(check.verification_status!=='SUCCESS') return json({},403)
+      console.info('PayPal verified',body.event_type,body.id,body.resource?.id)
+      return json({verified:true})
+    }
+    const path='/v2/checkout/orders'
+    if (create) {
+      const page=url.origin+'/pay'
+      const order=await api(path,{intent:'CAPTURE',purchase_units:[{
+        custom_id:body.plan,description:body.plan==='landing'?'Single-page website':'Corporate website',
+        amount:{currency_code:'USD',value:plans[body.plan]}}],
+        payment_source:{paypal:{experience_context:{shipping_preference:'NO_SHIPPING',
+          user_action:'PAY_NOW',return_url:page+'?approved=1',cancel_url:page+'?cancel=1'}}}
+      },crypto.randomUUID())
+      const link=new URL(order.links.find(l=>['payer-action','approve'].includes(l.rel)).href)
+      if(link.protocol!=='https:' || !link.hostname.endsWith('.paypal.com')) throw Error('redirect')
+      return json({url:link.href},200,{'Set-Cookie':'__Host-geo-order='+order.id+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=10800'})
+    }
+    const target=path+'/'+id
+    let order=await api(target)
+    const unit=order.purchase_units?.[0]
+    const valid=a=>a?.currency_code==='USD' && a.value===plans[unit.custom_id]
+    if(!unit || order.purchase_units.length!==1 || !Object.hasOwn(plans,unit.custom_id) || !valid(unit.amount))
+      return json({},409)
+    if(order.status==='APPROVED') order=await api(target+'/capture',{},'geo-'+id)
+    const capture=order.purchase_units?.[0]?.payments?.captures?.[0]
+    if(order.status!=='COMPLETED'||capture?.status!=='COMPLETED'||!valid(capture.amount))
+      return json({pending:true},202)
+    return json({receipt:capture.id,amount:capture.amount.value})
+  } catch(e) {
+    console.error('PayPal request failed', e.name)
+    return json({error:'unconfirmed'},502)
+  }
+}

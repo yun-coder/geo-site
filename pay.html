@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Leon · PayPal Checkout</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#26333c,#101419 65%);color:#faf7ef;font:16px/1.6 system-ui;min-height:100svh}
+main{width:min(92%,560px);margin:auto;padding:7vh 0}a{color:#e6c890;text-underline-offset:5px}
+h1{font:normal clamp(32px,6vw,48px) Georgia,serif;margin:42px 0 12px}
+p{color:#c5cbd1}form{margin:30px 0}label{display:flex;gap:10px;align-items:center;border:1px solid #58616c;padding:18px;border-radius:14px;margin:12px 0;cursor:pointer}
+label:has(:checked){background:#e6c89012;border-color:#e6c890}input{accent-color:#e6c890}b{margin-left:auto;white-space:nowrap}
+button{border:none;background:#ffcf49;color:#102955;font:600 17px system-ui;padding:16px;width:100%;border-radius:30px;margin-top:15px;cursor:pointer}button:disabled{opacity:.5;cursor:default}#status{overflow-wrap:anywhere;color:#e6c890}
+</style>
+<main>
+<a href="/">← Leon’s World</a>
+<h1></h1>
+<p id="note"></p>
+<form hidden>
+<label><input type="radio" name="plan" value="landing" required><span></span><b></b></label>
+<label><input type="radio" name="plan" value="business" required><span></span><b></b></label>
+<button disabled>PayPal</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
+</main>
+<script type="module">
+const q=new URLSearchParams(location.search)
+const zh=(q.get('lang')||localStorage.getItem('leon-lang')||navigator.language).toLowerCase().startsWith('zh')
+const t=(a,b)=>zh?a:b
+document.documentElement.lang=zh?'zh-CN':'en'
+const $=s=>document.querySelector(s), form=$('form'), btn=$('button'), status=$('#status')
+$('h1').textContent=t('项目付款','Project checkout')
+$('#note').textContent=t('请先与 Leon 确认项目范围和交付时间，再选择约定的建站套餐。一次性美元付款。','Confirm scope and delivery with Leon before choosing your agreed package. One-time payment in USD.')
+async function api(body){
+  const res=await fetch('/api/paypal',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+  if(!res.ok)throw Error()
+  return res.json()
+}
+const unknown=t('付款状态待核实。请勿重复付款，请查看 PayPal 记录或联系我。','Payment unconfirmed. Do not pay again. Check PayPal activity or contact me.')
+const offline=t('在线收款暂未开放，请邮件联系我。','Online checkout is unavailable. Please email me.')
+try{
+  if(q.has('approved')){
+    status.textContent=t('正在核实付款…','Verifying payment…')
+    const data=await api({action:'capture',id:q.get('token')})
+    if(!data.receipt)throw Error()
+    $('h1').textContent=t('付款成功','Payment received')
+    $('#note').textContent='USD $'+data.amount
+    status.textContent=t('请保留交易编号并邮件联系我确认项目安排。','Save this transaction ID and email me to arrange delivery. ')+data.receipt
+  }else{
+    const data=await api()
+    for(const field of form.querySelectorAll('input')){
+      field.nextElementSibling.textContent=field.value==='landing'?t('单页建站','Single-page website'):t('企业站','Corporate website')
+      field.parentElement.querySelector('b').textContent='$'+data.plans[field.value]
+    }
+    form.hidden=false
+    btn.disabled=!data.ready
+    btn.textContent=(data.sandbox?'TEST · ':'')+t('前往 PayPal 付款','Continue to PayPal')
+    status.textContent=!data.ready?offline:q.has('cancel')?t('已取消付款。','Checkout canceled.'):''
+    form.onsubmit=async e=>{
+      e.preventDefault()
+      btn.disabled=true
+      try{location.assign((await api({action:'create',plan:form.plan.value})).url)}
+      catch{status.textContent=offline;btn.disabled=false}
+    }
+    window.onpageshow=()=>{btn.disabled=!data.ready}
+  }
+}catch{status.textContent=q.has('approved')?unknown:offline}
+</script>
+</html>
