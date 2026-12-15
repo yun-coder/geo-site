@@ -44,6 +44,7 @@ try{
     status.textContent=t('正在核实付款…','Verifying payment…')
     const data=await api({action:'capture',id:q.get('token')})
     if(!data.receipt)throw Error()
+    localStorage.removeItem('geo-pending')
     $('h1').textContent=t('付款成功','Payment received')
     $('#note').textContent='USD $'+data.amount
     status.textContent=t('请保留交易编号并邮件联系我确认项目安排。','Save this transaction ID and email me to arrange delivery. ')+data.receipt
@@ -57,13 +58,24 @@ try{
     btn.disabled=!data.ready
     btn.textContent=(data.sandbox?'TEST · ':'')+t('前往 PayPal 付款','Continue to PayPal')
     status.textContent=!data.ready?offline:q.has('cancel')?t('已取消付款。','Checkout canceled.'):''
+    const pending=JSON.parse(localStorage.getItem('geo-pending')||'null')
+    if(data.ready && pending && Date.now()<pending.until){
+      form.plan.value=pending.plan
+      status.textContent=t('继续上次待付款订单 ','Resume pending order ')+pending.id
+    }
     form.onsubmit=async e=>{
       e.preventDefault()
       btn.disabled=true
-      try{location.assign((await api({action:'create',plan:form.plan.value})).url)}
-      catch{status.textContent=offline;btn.disabled=false}
+      const plan=form.plan.value
+      const change=!!pending && pending.plan!==plan
+      if(change && !confirm(t('更换套餐并创建新订单？','Change package and start a new order?'))){btn.disabled=false;return}
+      try{
+        const result=await api({action:'create',plan,change})
+        if(result.id)localStorage.setItem('geo-pending',JSON.stringify({plan,id:result.id,until:pending?.id===result.id?pending.until:Date.now()+10800000}))
+        location.assign(result.url)
+      }catch{status.textContent=pending?unknown:offline;btn.disabled=false}
     }
-    window.onpageshow=()=>{btn.disabled=!data.ready}
+    window.onpageshow=e=>{if(e.persisted)location.reload()}
   }
 }catch{status.textContent=q.has('approved')?unknown:offline}
 </script>

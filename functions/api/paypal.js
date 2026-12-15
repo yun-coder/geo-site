@@ -17,7 +17,7 @@ export async function onRequest({request, env}) {
   const id = body.id
   const create = body.action === 'create' && typeof body.plan === 'string' && Object.hasOwn(plans,body.plan)
   if (!hook && !create && !(body.action === 'capture' && /^[A-Z0-9]{10,32}$/.test(id)
-    && request.headers.get('cookie')?.split(/; */).includes('__Host-geo-order='+id))) return json({},400)
+    && request.headers.get('cookie')?.split(/; */).some(v=>v==='__Host-geo-order='+id || v==='__Host-geo-paid='+id))) return json({},400)
   const base = sandbox ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com'
   try {
     const auth = await fetch(base+'/v1/oauth2/token', {method:'POST',
@@ -47,7 +47,14 @@ export async function onRequest({request, env}) {
     const path='/v2/checkout/orders'
     if (create) {
       const page=url.origin+'/pay'
-      const order=await api(path,{intent:'CAPTURE',purchase_units:[{
+      const previous=request.headers.get('cookie')?.match(/(?:^|; )__Host-geo-order=([A-Z0-9]{10,32})(?:;|$)/)?.[1]
+      const old=previous ? await api(path+'/'+previous) : null
+      if(old && ['COMPLETED','APPROVED'].includes(old.status))
+        return json({url:page+'?approved=1&token='+previous})
+      if(old && old.status!=='VOIDED' && old.purchase_units[0].custom_id!==body.plan && body.change!==true)
+        return json({conflict:true},409)
+      const order=old && old.status!=='VOIDED' && old.purchase_units[0].custom_id===body.plan ? old :
+        await api(path,{intent:'CAPTURE',purchase_units:[{
         custom_id:body.plan,description:body.plan==='landing'?'Single-page website':'Corporate website',
         amount:{currency_code:'USD',value:plans[body.plan]}}],
         payment_source:{paypal:{experience_context:{shipping_preference:'NO_SHIPPING',
@@ -55,7 +62,7 @@ export async function onRequest({request, env}) {
       },crypto.randomUUID())
       const link=new URL(order.links.find(l=>['payer-action','approve'].includes(l.rel)).href)
       if(link.protocol!=='https:' || !link.hostname.endsWith('.paypal.com')) throw Error('redirect')
-      return json({url:link.href},200,{'Set-Cookie':'__Host-geo-order='+order.id+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=10800'})
+      return json({url:link.href,id:order.id},200,old===order?{}:{'Set-Cookie':'__Host-geo-order='+order.id+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=10800'})
     }
     const target=path+'/'+id
     let order=await api(target)
@@ -67,7 +74,12 @@ export async function onRequest({request, env}) {
     const capture=order.purchase_units?.[0]?.payments?.captures?.[0]
     if(order.status!=='COMPLETED'||capture?.status!=='COMPLETED'||!valid(capture.amount))
       return json({pending:true},202)
-    return json({receipt:capture.id,amount:capture.amount.value})
+    const headers=new Headers({'Cache-Control':'no-store'})
+    if(request.headers.get('cookie').split(/; */).includes('__Host-geo-order='+id)){
+      headers.append('Set-Cookie','__Host-geo-order=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0')
+      headers.append('Set-Cookie','__Host-geo-paid='+id+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=10800')
+    }
+    return Response.json({receipt:capture.id,amount:capture.amount.value},{headers})
   } catch(e) {
     console.error('PayPal request failed', e.name)
     return json({error:'unconfirmed'},502)
