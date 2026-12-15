@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Leon · PayPal Checkout</title>
+<meta name="robots" content="noindex,follow"><title>Leon · PayPal Checkout</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#26333c,#101419 65%);color:#faf7ef;font:16px/1.6 system-ui;min-height:100svh}
 main{width:min(92%,560px);margin:auto;padding:7vh 0}a{color:#e6c890;text-underline-offset:5px}
@@ -16,6 +16,7 @@ button{border:none;background:#ffcf49;color:#102955;font:600 17px system-ui;padd
 <a href="/">← Leon’s World</a>
 <h1></h1>
 <p id="note"></p>
+<nav><a href="/packages">套餐详情</a> · <a href="/terms">服务条款</a> · <a href="/privacy">隐私政策</a> · <a href="/refund">退款政策</a></nav>
 <form hidden>
 <label><input type="radio" name="plan" value="landing" required><span></span><b></b></label>
 <label><input type="radio" name="plan" value="business" required><span></span><b></b></label>
@@ -37,6 +38,10 @@ async function api(body){
   if(!res.ok)throw Error()
   return res.json()
 }
+if(!zh)document.querySelectorAll('nav a').forEach((a,i)=>{
+  a.href+='-en'
+  a.textContent=['Packages','Terms','Privacy','Refunds'][i]
+})
 const unknown=t('付款状态待核实。请勿重复付款，请查看 PayPal 记录或联系我。','Payment unconfirmed. Do not pay again. Check PayPal activity or contact me.')
 const offline=t('在线收款暂未开放，请邮件联系我。','Online checkout is unavailable. Please email me.')
 try{

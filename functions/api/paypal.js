@@ -5,8 +5,9 @@ const json = (data, status = 200, headers = {}) =>
 export async function onRequest({request, env}) {
   const url = new URL(request.url)
   const sandbox = env.PAYPAL_MODE === 'sandbox'
+  const db=sandbox?null:env.ORDERS
   const ready = !!(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET &&
-    (sandbox ? url.hostname !== 'geosuite.site' : url.origin === 'https://geosuite.site' && !env.PAYPAL_MODE))
+    (sandbox ? url.hostname !== 'geosuite.site' : db && url.origin === 'https://geosuite.site' && !env.PAYPAL_MODE))
   if (request.method === 'GET') return json({plans, ready, sandbox})
   if (!ready) return json({error:'offline'},503)
   const hook = url.search === '?webhook'
@@ -29,7 +30,7 @@ export async function onRequest({request, env}) {
     async function api(path,data,key) {
       stage=hook?'verify':create?'order':'payment'
       const res = await fetch(base+path,{method:data?'POST':'GET',
-        headers:{Authorization:'Bearer '+access_token,'Content-Type':'application/json',
+        headers:{Prefer:'return=representation',Authorization:'Bearer '+access_token,'Content-Type':'application/json',
           ...(key?{'PayPal-Request-Id':key}:{})},body:JSON.stringify(data)})
       if (!res.ok) {
         const detail=await res.json().catch(()=>({}))
@@ -48,7 +49,27 @@ export async function onRequest({request, env}) {
       }
       const check=await api('/v1/notifications/verify-webhook-signature',payload)
       if(check.verification_status!=='SUCCESS') return json({},403)
-      console.info('PayPal verified',body.event_type,body.id,body.resource?.id)
+      if(db && body.event_type?.startsWith('PAYMENT.CAPTURE.')){
+        const r=body.resource
+        const oid=r?.supplementary_data?.related_ids?.order_id
+        const receipt=r?.supplementary_data?.related_ids?.capture_id ||
+          r?.links?.find(l=>l.rel==='up')?.href?.match(/captures\/([A-Z0-9]+)/)?.[1] || r?.id
+        if(!receipt)return json({},400)
+        const row=await db.prepare('SELECT * FROM orders WHERE id=? OR receipt=?').bind(oid||'',receipt).first()
+        if(!row)return json({},503)
+        const kind=body.event_type.slice(16)
+        if(kind==='COMPLETED'){
+          const current=await api('/v2/checkout/orders/'+row.id)
+          const cap=current.purchase_units?.[0]?.payments?.captures?.find(x=>x.id===receipt)
+          if(cap?.status!=='COMPLETED'||cap.amount.currency_code!=='USD'||cap.amount.value!==row.usd)return json({},409)
+          await paid(db,current,cap)
+        }else if(['DENIED','REFUNDED','REVERSED','PENDING'].includes(kind)){
+          await db.batch([
+            db.prepare("UPDATE orders SET status=?,updated=CURRENT_TIMESTAMP WHERE id=? AND status NOT IN ('REFUND_REVIEW','REVERSED') AND (status!='PAID' OR ? IN ('REFUNDED','REVERSED'))").bind(kind==='REFUNDED'?'REFUND_REVIEW':kind,row.id,kind),
+            db.prepare('INSERT OR IGNORE INTO events(id,oid,kind) VALUES(?,?,?)').bind(body.id,row.id,kind)
+          ])
+        }
+      }
       return json({verified:true})
     }
     const path='/v2/checkout/orders'
@@ -69,6 +90,7 @@ export async function onRequest({request, env}) {
       },crypto.randomUUID())
       const link=new URL(order.links.find(l=>['payer-action','approve'].includes(l.rel)).href)
       if(link.protocol!=='https:' || !link.hostname.endsWith('.paypal.com')) throw Error('redirect')
+      if(db)await db.prepare('INSERT OR IGNORE INTO orders(id,plan,usd) VALUES(?,?,?)').bind(order.id,body.plan,plans[body.plan]).run()
       return json({url:link.href,id:order.id},200,old===order?{}:{'Set-Cookie':'__Host-geo-order='+order.id+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=10800'})
     }
     const target=path+'/'+id
@@ -81,6 +103,7 @@ export async function onRequest({request, env}) {
     const capture=order.purchase_units?.[0]?.payments?.captures?.[0]
     if(order.status!=='COMPLETED'||capture?.status!=='COMPLETED'||!valid(capture.amount))
       return json({pending:true},202)
+    if(db)await paid(db,order,capture)
     const headers=new Headers({'Cache-Control':'no-store'})
     if(request.headers.get('cookie').split(/; */).includes('__Host-geo-order='+id)){
       headers.append('Set-Cookie','__Host-geo-order=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0')
@@ -91,4 +114,14 @@ export async function onRequest({request, env}) {
     console.error('PayPal request failed', e.name)
     return json({error:stage,status:e.status,code:e.status?e.code:undefined},424)
   }
+}
+
+async function paid(db,order,capture){
+  const email=order.payer?.email_address || order.payment_source?.paypal?.email_address || null
+  const jobs=[
+    db.prepare("UPDATE orders SET status=CASE WHEN status IN ('REVERSED','REFUND_REVIEW') THEN status ELSE 'PAID' END, receipt=?,email=coalesce(?,email),updated=CURRENT_TIMESTAMP WHERE id=? AND usd=?").bind(capture.id,email,order.id,capture.amount.value),
+    db.prepare("INSERT OR IGNORE INTO events(id,oid,kind) SELECT ?,id,'PAID' FROM orders WHERE id=? AND receipt=?").bind('paid-'+capture.id,order.id,capture.id)
+  ]
+  if(email)jobs.push(db.prepare('INSERT OR IGNORE INTO customers(email) VALUES(?)').bind(email))
+  await db.batch(jobs)
 }
