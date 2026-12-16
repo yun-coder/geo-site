@@ -6,200 +6,224 @@
     <title>Leon 的世界 | 中英文独立站设计与开发</title>
     <meta
       name="description"
-      content="我是 Leon，拥有 8 年前端开发经验，为国内与出海品牌打造中英文独立站。体验原创模板，咨询项目排期与报价。"
+      content="我是 Leon，拥有 8 年前端开发经验，为国内与出海品牌打造高质感中英文独立站。滑动体验 6 幕建站匠心流程，查看原创模板与透明报价。"
     />
-    <meta name="theme-color" content="#101923" />
+    <meta name="theme-color" content="#e6dfd3" />
     <link rel="icon" href="assets/beacon.svg" />
-    <link rel="preload" as="image" href="assets/co-bg.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="assets/co-mid.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="assets/mc-01.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="assets/mc-02.webp" />
     <link rel="preload" as="font" href="assets/Manrope.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="world.css" />
-    <script defer src="assets/liquid-glass.js"></script>
-    <script defer src="world.js"></script>
-    <script defer src="tide-glass.js"></script>
+    <link rel="stylesheet" href="maison.css" />
+    <script defer src="maison.js"></script>
+    <script defer src="/package-link.js"></script>
     <link rel="canonical" href="https://geosuite.site/" />
     <link rel="alternate" hreflang="zh-CN" href="https://geosuite.site/" />
     <link rel="alternate" hreflang="en" href="https://geosuite.site/?lang=en" />
     <link rel="alternate" hreflang="x-default" href="https://geosuite.site/" />
     <meta property="og:title" content="Leon 的世界 | 中英文独立站设计与开发" />
-    <meta property="og:description" content="8 年前端开发经验，为国内与出海品牌打造高质感中英文独立站。体验原创模板，查看 US$299 / US$999 透明建站套餐。" />
+    <meta
+      property="og:description"
+      content="8 年前端开发经验，为国内与出海品牌打造高质感中英文独立站。体验 6 幕滚动交互流程，查看 US$299 / US$999 透明建站套餐。"
+    />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://geosuite.site/" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://geosuite.site/assets/co.webp" />
+    <meta property="og:image" content="https://geosuite.site/assets/mc-06.webp" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Leon’s World · 中英文独立站设计与开发","url":"https://geosuite.site/","serviceType":"Bilingual website design and development","offers":[{"@type":"Offer","name":"Single-page website","price":"299","priceCurrency":"USD","url":"https://geosuite.site/packages-en"},{"@type":"Offer","name":"Corporate website","price":"999","priceCurrency":"USD","url":"https://geosuite.site/packages-en"}]}</script>
-    <script defer src="/package-link.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Leon’s World · 中英文独立站设计与开发",
+        "url": "https://geosuite.site/",
+        "serviceType": "Bilingual website design and development",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Single-page website",
+            "price": "299",
+            "priceCurrency": "USD",
+            "url": "https://geosuite.site/packages-en"
+          },
+          {
+            "@type": "Offer",
+            "name": "Corporate website",
+            "price": "999",
+            "priceCurrency": "USD",
+            "url": "https://geosuite.site/packages-en"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div class="stage">
-      <div class="art" aria-hidden="true">
-        <div class="world coast-bg">
-          <img fetchpriority="high" src="assets/co-bg.webp" alt="" /><canvas></canvas>
-        </div>
-        <div class="world coast">
-          <img fetchpriority="high" src="assets/co-mid.webp" alt="" />
-        </div>
-        <div class="world room">
-          <img src="assets/desk.webp" alt="" decoding="async" fetchpriority="low" />
-          <div class="night"></div>
-        </div>
-        <div class="world branches"><img src="assets/needles.webp" alt="" decoding="async" fetchpriority="low" /></div>
-        <div class="shade"></div>
-      </div>
-      <header>
-        <a class="brand" href="#home"
-          ><img src="assets/beacon.svg" alt="" width="37" height="37" />Leon<span>.</span></a
-        >
-        <nav aria-label="Chapters">
-          <figure>
-            <figcaption>
-              <button data-view="home" aria-pressed="true" data-en="Home">首页</button>
-              <button data-view="process" aria-pressed="false" data-en="Studio">工作室</button>
-              <button data-view="work" aria-pressed="false" data-en="Templates">模板展厅</button>
-              <button data-view="about" aria-pressed="false" data-en="Contact">联系我</button>
-            </figcaption>
-          </figure>
+    <header class="topbar">
+      <div class="bar-left">
+        <a class="brand" href="#home">
+          <strong>Leon.</strong>
+          <span>LEON’S WORLD</span>
+        </a>
+        <nav class="chapters-nav" aria-label="Chapters">
+          <button aria-current="true" data-en="Wireframe">起稿</button>
+          <button aria-current="false" data-en="Visual">视觉</button>
+          <button aria-current="false" data-en="Build">成型</button>
+          <button aria-current="false" data-en="Motion">动效</button>
+          <button aria-current="false" data-en="Launch">上线</button>
+          <button aria-current="false" data-en="Handoff">交付</button>
         </nav>
-        <div class="tools">
-          <button id="lang" aria-label="Switch language / 切换语言">中 / EN</button
-          ><button data-contact class="outline"><span data-en="Let’s talk">聊聊项目</span> ↗</button>
-        </div>
-      </header>
-      <main>
-        <section class="intro">
-          <div class="eyebrow"><i></i><span data-en="AVAILABLE FOR NEW PROJECTS">开放接单中</span></div>
-          <h1>Leon’s <em>World</em></h1>
-          <h2 data-en="Bilingual websites for global brands.">为国内与出海品牌打造中英文独立站</h2>
-          <p
-            data-en="I’m Leon, a front-end engineer with 8 years of experience. I take your site from the first sketch to launch."
-          >
-            我是 Leon，拥有 8 年前端开发经验。<br />从第一张草图到网站上线，始终由我与你对接。
-          </p>
-          <div class="actions">
-            <a class="primary" href="#work"><span data-en="Explore templates">浏览模板</span> ↗</a
-            ><button data-contact class="line"><span data-en="Start a project">发起项目</span> →</button>
+      </div>
+      <div class="bar-right">
+        <button id="autoplay-btn" class="pill-btn dark play-btn" aria-pressed="false">
+          <i class="dot" aria-hidden="true"></i>
+          <span data-en="Auto play">自动播放</span>
+        </button>
+        <button class="pill-btn hide-sm" data-gallery data-en="Templates">模板展厅</button>
+        <a class="pill-btn hide-sm" href="/packages" data-en="Pricing">套餐报价</a>
+        <button id="lang-btn" class="pill-btn" aria-label="Switch language">EN</button>
+        <button class="pill-btn dark" data-contact data-en="Start project →">预约项目 →</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="stage-canvas" aria-hidden="true"></canvas>
+
+      <main class="beats">
+        <!-- 01 -->
+        <section class="beat active">
+          <div class="copy left">
+            <div class="eyebrow" data-en="01 · STRATEGY &amp; WIREFRAME">01 · 定位与架构</div>
+            <h1 data-en="Sketch<br>the path">架构<br />起稿</h1>
           </div>
-        </section>
-        <section class="studio" inert>
-          <div class="eyebrow">02 &nbsp; / &nbsp; THE STUDIO</div>
-          <h2 data-en="Inside the <em>studio.</em>">走进工作室</h2>
-          <p
-            data-en="What should a visitor do first? We’ll design the journey around that single action."
-          >
-            询价、预约，还是直接购买？先确定访客最重要的一步，再围绕它设计整个网站。
-          </p>
-          <div class="steps">
-            <details name="process" open>
-              <summary data-en="01　Audience & structure">01　定位与内容</summary>
-              <p
-                data-en="We map your audience, languages and key pages. You get a sitemap and a checklist of the assets we need."
-              >
-                一起梳理目标市场、语言和产品，确定页面结构。你会拿到一份站点地图和素材清单。
-              </p>
-            </details>
-            <details name="process">
-              <summary data-en="02　Design & prototype">02　设计与原型</summary>
-              <p
-                data-en="Try the homepage on your phone and desktop. We refine the layout, motion and enquiry path before building the rest."
-              >
-                在手机和电脑上试用首页原型。先确认排版、动效和询盘路径，再展开其余页面。
-              </p>
-            </details>
-            <details name="process">
-              <summary data-en="03　Development & launch">03　开发与上线</summary>
-              <p
-                data-en="I check performance, search metadata and enquiry delivery, connect the domain and hand over source files and editing notes."
-              >
-                检查加载性能、搜索摘要和询盘送达，绑定域名后交付源码与更新说明。
-              </p>
-            </details>
-          </div>
-        </section>
-        <section class="show" inert>
-          <div class="eyebrow">03 &nbsp; / &nbsp; DESIGN COLLECTION</div>
-          <h2 data-en="Template <em>gallery.</em>">模板展厅</h2>
-          <p
-            data-en="Three original concepts. Try a live demo and bring your favourite design into the brief."
-          >
-            三套原创概念模板。打开演示，选一套作为你的网站起点。
-          </p>
-          <div class="grid">
-            <div>
-              <img src="assets/olea.webp" alt="Olea 护肤电商模板预览" loading="lazy" decoding="async" fetchpriority="low" /><a href="demo.html?site=0"
-                ><strong>Olea</strong><small data-en="Skincare shop">护肤电商</small><b>↗</b></a
-              >
-            </div>
-            <div>
-              <img src="assets/forma.webp" alt="Forma 建筑事务所模板预览" loading="lazy" decoding="async" fetchpriority="low" /><a href="demo.html?site=1"
-                ><strong>Forma</strong><small data-en="Architecture studio">建筑事务所</small
-                ><b>↗</b></a
-              >
-            </div>
-            <div>
-              <img src="assets/pulse.webp" alt="Pulse 耳机新品发布模板预览" loading="lazy" decoding="async" fetchpriority="low" /><a href="demo.html?site=2"
-                ><strong>Pulse</strong><small data-en="Audio launch">耳机新品发布</small><b>↗</b></a
-              >
+          <div class="copy bottom-right">
+            <p
+              data-en="I’m Leon, a front-end engineer with 8 years of experience. Before writing a line of code, we lock the visitor’s core action and map every bilingual page."
+            >
+              我是 Leon，拥有 8 年前端开发经验。动工前先梳理你的目标市场与转化路径，从第一张线稿起便由我直接与你对接。
+            </p>
+            <div class="beat-actions">
+              <button id="explore-btn" class="pill-btn dark" data-en="Explore craft →">查看建站工艺 →</button>
             </div>
           </div>
         </section>
-        <section class="end" inert>
-          <div class="eyebrow">04 &nbsp; / &nbsp; <a style="color:inherit" href="mailto:pandazhangnj@gmail.com">CONTACT</a></div>
-          <h2 data-en="What’s your<br><em>next project?</em>">下一个项目，<br />一起做。</h2>
-          <p
-            data-en="Send a website you like, your market and a launch date. I’ll work out the scope, timeline and quote with you."
-          >
-            发来你喜欢的网站、目标市场和计划上线的时间。我们一起确定项目范围、排期和报价。
-          </p>
-          <div class="actions">
-            <button class="primary" data-contact><span data-en="Write a brief">填写需求</span> ↗</button
-            ><a class="line" href="/packages" data-en="Plans &amp; payment ↗">套餐与付款 ↗</a>
+
+        <!-- 02 -->
+        <section class="beat" inert>
+          <div class="copy left">
+            <div class="eyebrow" data-en="02 · BRAND &amp; TYPOGRAPHY">02 · 色彩与字体</div>
+            <h2 data-en="Tactile<br>identity">品牌<br />视觉</h2>
+            <p
+              data-en="Custom color tokens, bilingual typography pairs and editorial spacing designed for your product — never a generic SaaS template."
+            >
+              为你的品类量身定制色彩系统、中英双语字阶与留白韵律，让访客在打开前 3 秒就感受到溢价与专业信任感。
+            </p>
           </div>
-          <div class="legal-links">
-            <a href="/privacy" data-legal="privacy" data-en="Privacy">隐私政策</a>
-            <a href="/refund" data-legal="refund" data-en="Refunds">退款政策</a>
-            <a href="/terms" data-legal="terms" data-en="Terms">服务条款</a>
+        </section>
+
+        <!-- 03 -->
+        <section class="beat" inert>
+          <div class="copy right">
+            <div class="eyebrow" data-en="03 · RESPONSIVE ENGINEERING">03 · 桌面与移动双端</div>
+            <h2 data-en="Native<br>craft">双端<br />成型</h2>
+            <p
+              data-en="Hand-crafted native HTML, CSS and JS tuned pixel-by-pixel for desktop displays and mobile thumbs. Zero bloated framework drag."
+            >
+              纯原生高性能前端代码逐像素精调，兼顾大屏沉浸感与手机单手浏览体验，告别臃肿模板的卡顿与错位。
+            </p>
+          </div>
+        </section>
+
+        <!-- 04 -->
+        <section class="beat" inert>
+          <div class="copy left">
+            <div class="eyebrow" data-en="04 · MOTION &amp; INTERACTION">04 · 2.5D 视差与微交互</div>
+            <h2 data-en="Motion<br>with soul">动效<br />注入</h2>
+            <p
+              data-en="Scroll-driven choreography, 2.5D depth and fluid glass transitions that elevate product storytelling while staying buttery at 60fps."
+            >
+              用克制的滚动叙事、2.5D 景深与丝滑微交互放大产品质感，同时严格保障 60fps 流畅度与无障碍减弱动效支持。
+            </p>
+          </div>
+        </section>
+
+        <!-- 05 -->
+        <section class="beat" inert>
+          <div class="copy right">
+            <div class="eyebrow" data-en="05 · GLOBAL EDGE &amp; SEO">05 · 全球节点与收录</div>
+            <h2 data-en="Built for<br>the world">全球<br />加速</h2>
+            <p
+              data-en="Deployed on Cloudflare’s global edge with structured SEO metadata, hreflang, online inquiry storage and PayPal checkout readiness."
+            >
+              依托 Cloudflare 全球边缘节点极速加载，配齐双语 SEO 结构化数据、在线询盘入库与 PayPal 美元收款闭环。
+            </p>
+          </div>
+        </section>
+
+        <!-- 06 -->
+        <section class="beat" inert>
+          <div class="copy left-specs">
+            <ul class="spec-list">
+              <li>
+                <strong data-en="Direct 1-on-1">8 年前端直连</strong>
+                <span data-en="No agency handoffs — from sketch to launch">无销售转述，草图到上线全程对接</span>
+              </li>
+              <li>
+                <strong data-en="Transparent tiers">透明一口价</strong>
+                <span data-en="Single-page US$299 · Corporate US$999">单页建站 US$299 · 企业站 US$999</span>
+              </li>
+              <li>
+                <strong data-en="Full ownership">完整源码交付</strong>
+                <span data-en="Zero lock-in, clean repo &amp; launch support">无平台绑定，交付源码与上线协助</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="copy right">
+            <div class="eyebrow" data-en="06 · START YOUR PROJECT">06 · 开启合作</div>
+            <h2 data-en="Ready to<br>launch">交付<br />启程</h2>
+            <p
+              data-en="Send a reference site you love, your target market and launch date. I’ll reply within 24 hours with scope, timeline and quote."
+            >
+              发来你喜欢的参考站、目标市场与期望上线时间，通常 24 小时内给到清晰的项目范围、排期与报价。
+            </p>
+            <div class="beat-actions">
+              <button class="pill-btn dark" data-contact data-en="Write a brief →">预约项目 →</button>
+              <a class="pill-btn" href="/packages" data-en="Packages &amp; pricing">套餐与付款</a>
+            </div>
+            <div class="mini-demos">
+              <span data-en="Live demos:">在线模板：</span>
+              <a data-demo="0" href="demo.html?site=0">Olea ↗</a>
+              <a data-demo="1" href="demo.html?site=1">Forma ↗</a>
+              <a data-demo="2" href="demo.html?site=2">Pulse ↗</a>
+            </div>
+            <div class="legal-row">
+              <a href="/privacy" data-legal="privacy" data-en="Privacy">隐私政策</a>
+              <a href="/refund" data-legal="refund" data-en="Refunds">退款政策</a>
+              <a href="/terms" data-legal="terms" data-en="Terms">服务条款</a>
+              <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
+            </div>
           </div>
         </section>
       </main>
-      <footer>
-        <div class="counter">
-          <span>01</span>
-          <div><div></div></div>
-          04
-        </div>
-        <button id="next">
-          <span data-en="Scroll to explore">向下探索</span
-          ><svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-          >
-            <path d="M12 2v19m-7-7 7 7 7-7" />
-          </svg>
-        </button>
-        <button id="sound" aria-pressed="false">
-          <svg
-            viewBox="0 0 32 24"
-            width="30"
-            height="24"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <path d="M2 10v4m5-8v12m5-15v18m5-13v8m5-11v14m5-10v6" /></svg
-          ><span data-en="Sound off">海声关</span>
-        </button>
-      </footer>
     </div>
-    <dialog closedby="any" aria-labelledby="brief-title">
+
+    <div class="chapter-num" aria-hidden="true">01</div>
+    <div class="scroll-hint" data-en="Scroll or click Auto play">向下滚动 或 点击右上角自动播放</div>
+
+    <aside class="rail" aria-label="Scene progress">
+      <button aria-current="true">01</button>
+      <button aria-current="false">02</button>
+      <button aria-current="false">03</button>
+      <button aria-current="false">04</button>
+      <button aria-current="false">05</button>
+      <button aria-current="false">06</button>
+    </aside>
+
+    <!-- Inquiry Modal (D1 /api/inquiry + mailto/copy fallback) -->
+    <dialog id="brief-dialog" closedby="any" aria-labelledby="brief-title">
       <form id="brief-form">
         <button type="button" class="close" aria-label="Close">×</button>
-        <label for="brief-template">LEON’S WORLD / BRIEF</label>
+        <span class="kicker">LEON’S WORLD / BRIEF</span>
         <h3 id="brief-title" data-en="Tell me about your site">聊聊你的独立站</h3>
         <select id="brief-template" name="template" aria-label="Template">
           <option data-en="Custom website">定制独立站</option>
@@ -219,7 +243,14 @@
           aria-label="Email or WeChat"
           placeholder="你的邮箱或微信号（必填，用于回复方案）"
         />
-        <input type="text" name="company" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" />
+        <input
+          type="text"
+          name="company"
+          tabindex="-1"
+          autocomplete="off"
+          style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"
+          aria-hidden="true"
+        />
         <textarea
           name="brief"
           required
@@ -229,17 +260,41 @@
           aria-label="Project brief"
           placeholder="你的产品、目标市场、预算和计划上线时间…"
         ></textarea>
-        <p data-en="Submit directly here (usually replies within 24h), or email me at">
+        <p class="note" data-en="Submit directly here (usually replies within 24h), or email me at">
           可直接在线提交（通常 24 小时内回复），或发邮件至
         </p>
-        <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
-        <div class="row">
-          <button type="submit" class="pill blue" id="submit-brief" data-en="Send brief ↗">提交需求 ↗</button
-          ><button class="pill outline" type="button" id="mailto" data-en="Email app">邮件发送</button
-          ><button class="pill outline" type="button" id="copy" data-en="Copy">复制</button>
+        <a class="mail" href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
+        <div class="dialog-row">
+          <button type="submit" class="pill-btn dark" id="submit-brief" data-en="Send brief ↗">提交需求 ↗</button>
+          <button type="button" class="pill-btn" id="mailto-btn" data-en="Email app">邮件发送</button>
+          <button type="button" class="pill-btn" id="copy-btn" data-en="Copy">复制</button>
         </div>
-        <output role="status" aria-live="polite"></output>
+        <output id="brief-note" role="status" aria-live="polite"></output>
       </form>
+    </dialog>
+
+    <!-- Template Gallery Modal -->
+    <dialog id="gallery-dialog" class="gallery-dialog" closedby="any" aria-labelledby="gallery-title">
+      <button type="button" class="close" aria-label="Close">×</button>
+      <span class="kicker">DESIGN COLLECTION</span>
+      <h3 id="gallery-title" data-en="Interactive template gallery">原创交互模板展厅</h3>
+      <p class="note" data-en="Try a live interactive demo and bring your favourite style into your brief.">
+        点击即可进入完整交互演示，选定心仪风格作为你的独立站起点。
+      </p>
+      <div class="gallery-grid">
+        <a class="gallery-card" data-demo="0" href="demo.html?site=0">
+          <img src="assets/olea.webp" alt="Olea" loading="lazy" decoding="async" />
+          <div><strong>Olea</strong><small data-en="Skincare ↗">护肤电商 ↗</small></div>
+        </a>
+        <a class="gallery-card" data-demo="1" href="demo.html?site=1">
+          <img src="assets/forma.webp" alt="Forma" loading="lazy" decoding="async" />
+          <div><strong>Forma</strong><small data-en="Architecture ↗">建筑事务所 ↗</small></div>
+        </a>
+        <a class="gallery-card" data-demo="2" href="demo.html?site=2">
+          <img src="assets/pulse.webp" alt="Pulse" loading="lazy" decoding="async" />
+          <div><strong>Pulse</strong><small data-en="Audio launch ↗">耳机发布 ↗</small></div>
+        </a>
+      </div>
     </dialog>
   </body>
 </html>
