@@ -127,7 +127,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const reduced = () => reduce.matches || params.has('reducedMotion')
 const still = () => reduced() || capture
 const compact = matchMedia('(max-width:800px),(max-aspect-ratio:4/5)')
-const coast = $('.coast'),
+const coastBg = $('.coast-bg'),
+  coast = $('.coast'),
   room = $('.room'),
   branches = $('.branches')
 const clamp = (n) => Math.min(1, Math.max(0, n))
@@ -198,9 +199,12 @@ function paint() {
     y = still() ? 0 : dy
   const spare = Math.max(0, coast.offsetWidth - innerWidth)
   const pan = mobile ? -0.285 * spare : -0.11 * spare
+  coastBg.style.visibility = door >= 1 ? 'hidden' : 'visible'
+  coastBg.style.transform =
+    'translate3d(' + (pan + x * 3) + 'px,' + y * 2.5 + 'px,0) scale(' + (1.02 + zoom * 0.28) + ')'
   coast.style.visibility = door >= 1 ? 'hidden' : 'visible'
   coast.style.transform =
-    'translate3d(' + (pan + x * 5) + 'px,' + y * 4 + 'px,0) scale(' + (1.035 + zoom * 0.65) + ')'
+    'translate3d(' + (pan + x * 12) + 'px,' + y * 7 + 'px,0) scale(' + (1.035 + zoom * 0.72) + ')'
   room.style.visibility = door === 0 ? 'hidden' : 'visible'
   room.style.opacity = door
   room.style.transform =
@@ -216,7 +220,7 @@ function paint() {
   branches.style.opacity = 1 - door + sunset * 0.75
   branches.style.transformOrigin = 'center'
   branches.style.transform =
-    'translate3d(' + -x * 19 + 'px,' + -y * 12 + 'px,0) scale(' + (1.075 + (zoom - sunset) * 0.66) + ')'
+    'translate3d(' + -x * 22 + 'px,' + -y * 14 + 'px,0) scale(' + (1.075 + (zoom - sunset) * 0.85) + ')'
   $('.shade').style.setProperty(
     '--dim',
     0.12 * door + 0.45 * gallery + 0.15 * sunset + (mobile ? 0.23 * door : 0),
@@ -255,7 +259,7 @@ if (capture)
   )
 
 // Fine reflected light on the water. Only draw while the coast is visible.
-const sea = $('.coast canvas'),
+const sea = $('.coast-bg canvas'),
   ctx = sea.getContext('2d')
 sea.width = 1200
 sea.height = 675

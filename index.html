@@ -10,7 +10,8 @@
     />
     <meta name="theme-color" content="#101923" />
     <link rel="icon" href="assets/beacon.svg" />
-    <link rel="preload" as="image" href="assets/co.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="assets/co-bg.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="assets/co-mid.webp" fetchpriority="high" />
     <link rel="preload" as="font" href="assets/Manrope.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="world.css" />
     <script defer src="assets/liquid-glass.js"></script>
@@ -34,8 +35,11 @@
   <body>
     <div class="stage">
       <div class="art" aria-hidden="true">
+        <div class="world coast-bg">
+          <img fetchpriority="high" src="assets/co-bg.webp" alt="" /><canvas></canvas>
+        </div>
         <div class="world coast">
-          <img fetchpriority="high" src="assets/co.webp" alt="" /><canvas></canvas>
+          <img fetchpriority="high" src="assets/co-mid.webp" alt="" />
         </div>
         <div class="world room">
           <img src="assets/desk.webp" alt="" decoding="async" fetchpriority="low" />
