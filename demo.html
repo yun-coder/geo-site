@@ -4,56 +4,98 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#e6dfd3" />
     <title>Leon’s World / Demo</title>
     <link rel="icon" href="assets/beacon.svg" />
-    <link rel="stylesheet" href="world.css" />
+    <link rel="preload" as="font" href="assets/Manrope.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="demo.css" />
-    <script defer src="assets/liquid-glass.js"></script>
     <script defer src="demo.js"></script>
-    <script defer src="tide-glass.js"></script>
   </head>
   <body>
-    <div class="stage">
-      <div class="art" aria-hidden="true">
-        <img id="hero" fetchpriority="high" alt="" /><img id="closeup" decoding="async" fetchpriority="low" alt="" />
-        <div class="shade"></div>
-        <div class="guide"></div>
-      </div>
-      <header>
-        <a id="back"><img src="assets/beacon.svg" alt="" width="32" height="32" /><span></span></a>
-        <nav>
-          <figure>
-            <figcaption>
-              <button data-view="0" aria-pressed="true"></button
-              ><button data-view="1" aria-pressed="false"></button
-              ><button data-view="2" aria-pressed="false"></button>
-            </figcaption>
-          </figure>
+    <header class="topbar">
+      <div class="bar-left">
+        <a class="brand" id="back" href="./#home">
+          <strong>← Leon.</strong>
+          <span id="demo-badge">DEMO</span>
+        </a>
+        <nav class="site-tabs" aria-label="Templates">
+          <a data-site="0" href="demo.html?site=0">Olea</a>
+          <a data-site="1" href="demo.html?site=1">Forma</a>
+          <a data-site="2" href="demo.html?site=2">Pulse</a>
         </nav>
-        <div class="tools"><a id="lang"></a><a class="outline" id="use"></a></div>
-      </header>
-      <main>
-        <section class="intro">
-          <div class="eyebrow"><i></i><span id="edition"></span></div>
-          <h1></h1>
-          <h2></h2>
-          <p></p>
-          <div class="actions">
-            <button class="primary" id="action"></button><button class="line" id="more"></button>
+        <nav class="chapters-nav" aria-label="Chapters">
+          <button aria-current="true"></button>
+          <button aria-current="false"></button>
+          <button aria-current="false"></button>
+        </nav>
+      </div>
+      <div class="bar-right">
+        <button id="autoplay-btn" class="pill-btn dark play-btn" aria-pressed="false">
+          <i class="dot" aria-hidden="true"></i>
+          <span>自动播放</span>
+        </button>
+        <a id="lang-btn" class="pill-btn" href="#">EN</a>
+        <a id="use-btn" class="pill-btn dark" href="./?brief=0">用这套建站 →</a>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="stage-canvas" aria-hidden="true"></canvas>
+      <div class="blueprint-grid" aria-hidden="true"></div>
+      <div class="veil" aria-hidden="true"></div>
+
+      <main class="beats">
+        <section class="beat active">
+          <div class="copy left">
+            <div class="eyebrow" id="b0-eyebrow"></div>
+            <h1 id="b0-title"></h1>
+            <p class="subtitle" id="b0-sub"></p>
+            <p id="b0-desc"></p>
+            <div class="beat-actions">
+              <button class="pill-btn dark" id="b0-next"></button>
+              <button class="pill-btn" id="b0-action"></button>
+            </div>
+            <div class="feedback"><output id="b0-out" aria-live="polite"></output><button class="reset-btn" hidden></button></div>
           </div>
-          <div class="feedback">
-            <output aria-live="polite"></output><button id="reset" hidden></button>
+        </section>
+
+        <section class="beat" inert>
+          <div class="copy left">
+            <div class="eyebrow" id="b1-eyebrow"></div>
+            <h2 id="b1-title"></h2>
+            <p class="subtitle" id="b1-sub"></p>
+            <p id="b1-desc"></p>
+            <div class="beat-actions">
+              <button class="pill-btn dark" id="b1-next"></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="beat" inert>
+          <div class="copy left">
+            <div class="eyebrow" id="b2-eyebrow"></div>
+            <h2 id="b2-title"></h2>
+            <p class="subtitle" id="b2-sub"></p>
+            <p id="b2-desc"></p>
+            <ul class="spec-list" id="b2-specs"></ul>
+            <div class="beat-actions">
+              <button class="pill-btn dark" id="b2-action"></button>
+              <a class="pill-btn" id="b2-use" href="./?brief=0"></a>
+              <a class="pill-btn" id="b2-another" href="demo.html?site=1"></a>
+            </div>
+            <div class="feedback"><output id="b2-out" aria-live="polite"></output><button class="reset-btn" hidden></button></div>
           </div>
         </section>
       </main>
-      <footer>
-        <div class="counter">
-          <span>01</span>
-          <div><div></div></div>
-          03
-        </div>
-        <button id="next"></button><a id="another"></a>
-      </footer>
     </div>
+
+    <div class="chapter-num" aria-hidden="true">01</div>
+    <div class="scroll-hint" id="scroll-hint">向下滚动 或 点击右上角自动播放</div>
+
+    <aside class="rail" aria-label="Scene progress">
+      <button aria-current="true">01</button>
+      <button aria-current="false">02</button>
+      <button aria-current="false">03</button>
+    </aside>
   </body>
 </html>
