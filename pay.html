@@ -1,87 +1,301 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,follow"><title>Leon · PayPal Checkout</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#26333c,#101419 65%);color:#faf7ef;font:16px/1.6 system-ui;min-height:100svh}
-main{width:min(92%,560px);margin:auto;padding:7vh 0}a{color:#e6c890;text-underline-offset:5px}
-h1{font:normal clamp(32px,6vw,48px) Georgia,serif;margin:42px 0 12px}
-p{color:#c5cbd1}form{margin:30px 0}label{display:flex;gap:10px;align-items:center;border:1px solid #58616c;padding:18px;border-radius:14px;margin:12px 0;cursor:pointer}
-label:has(:checked){background:#e6c89012;border-color:#e6c890}input{accent-color:#e6c890}b{margin-left:auto;white-space:nowrap}
-button{border:none;background:#ffcf49;color:#102955;font:600 17px system-ui;padding:16px;width:100%;border-radius:30px;margin-top:15px;cursor:pointer}button:disabled{opacity:.5;cursor:default}#status{overflow-wrap:anywhere;color:#e6c890}
-</style>
-<main>
-<a href="/">← Leon’s World</a>
-<h1></h1>
-<p id="note"></p>
-<nav><a href="/packages">套餐详情</a> · <a href="/terms">服务条款</a> · <a href="/privacy">隐私政策</a> · <a href="/refund">退款政策</a></nav>
-<form hidden>
-<label><input type="radio" name="plan" value="landing" required><span></span><b></b></label>
-<label><input type="radio" name="plan" value="business" required><span></span><b></b></label>
-<button disabled>PayPal</button>
-</form>
-<p id="status" role="status" aria-live="polite"></p>
-<a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
-</main>
-<script type="module">
-const q=new URLSearchParams(location.search)
-const zh=(q.get('lang')||localStorage.getItem('leon-lang')||navigator.language).toLowerCase().startsWith('zh')
-const t=(a,b)=>zh?a:b
-document.documentElement.lang=zh?'zh-CN':'en'
-const $=s=>document.querySelector(s), form=$('form'), btn=$('button'), status=$('#status')
-$('h1').textContent=t('项目付款','Project checkout')
-$('#note').textContent=t('请先与 Leon 确认项目范围和交付时间，再选择约定的建站套餐。一次性美元付款。','Confirm scope and delivery with Leon before choosing your agreed package. One-time payment in USD.')
-async function api(body){
-  const res=await fetch('/api/paypal',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
-  if(!res.ok)throw Error()
-  return res.json()
-}
-if(!zh)document.querySelectorAll('nav a').forEach((a,i)=>{
-  a.href+='-en'
-  a.textContent=['Packages','Terms','Privacy','Refunds'][i]
-})
-const unknown=t('付款状态待核实。请勿重复付款，请查看 PayPal 记录或联系我。','Payment unconfirmed. Do not pay again. Check PayPal activity or contact me.')
-const offline=t('在线收款暂未开放，请邮件联系我。','Online checkout is unavailable. Please email me.')
-try{
-  if(q.has('approved')){
-    status.textContent=t('正在核实付款…','Verifying payment…')
-    const data=await api({action:'capture',id:q.get('token')})
-    if(!data.receipt)throw Error()
-    localStorage.removeItem('geo-pending')
-    $('h1').textContent=t('付款成功','Payment received')
-    $('#note').textContent='USD $'+data.amount
-    status.textContent=t('请保留交易编号并邮件联系我确认项目安排。','Save this transaction ID and email me to arrange delivery. ')+data.receipt
-  }else{
-    const data=await api()
-    for(const field of form.querySelectorAll('input')){
-      field.nextElementSibling.textContent=field.value==='landing'?t('单页建站','Single-page website'):t('企业站','Corporate website')
-      field.parentElement.querySelector('b').textContent='$'+data.plans[field.value]
-    }
-    form.hidden=false
-    btn.disabled=!data.ready
-    btn.textContent=(data.sandbox?'TEST · ':'')+t('前往 PayPal 付款','Continue to PayPal')
-    status.textContent=!data.ready?offline:q.has('cancel')?t('已取消付款。','Checkout canceled.'):''
-    const pending=JSON.parse(localStorage.getItem('geo-pending')||'null')
-    if(data.ready && pending && Date.now()<pending.until){
-      form.plan.value=pending.plan
-      status.textContent=t('继续上次待付款订单 ','Resume pending order ')+pending.id
-    }
-    form.onsubmit=async e=>{
-      e.preventDefault()
-      btn.disabled=true
-      const plan=form.plan.value
-      const change=!!pending && pending.plan!==plan
-      if(change && !confirm(t('更换套餐并创建新订单？','Change package and start a new order?'))){btn.disabled=false;return}
-      try{
-        const result=await api({action:'create',plan,change})
-        if(result.id)localStorage.setItem('geo-pending',JSON.stringify({plan,id:result.id,until:pending?.id===result.id?pending.until:Date.now()+10800000}))
-        location.assign(result.url)
-      }catch{status.textContent=pending?unknown:offline;btn.disabled=false}
-    }
-    window.onpageshow=e=>{if(e.persisted)location.reload()}
-  }
-}catch{status.textContent=q.has('approved')?unknown:offline}
-</script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex,follow" />
+    <meta name="theme-color" content="#101923" />
+    <title>Leon’s World · PayPal Checkout</title>
+    <link rel="icon" href="assets/beacon.svg" />
+    <link rel="preload" as="font" href="assets/Manrope.woff2" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url(assets/Manrope.woff2) format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      :root {
+        --gold: #ffe1ab;
+        --white: #fffaf1;
+        --muted: #c2cedb;
+        --line: #ffffff24;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background:
+          radial-gradient(ellipse 75% 55% at 15% 0%, #1f364d 0%, transparent 62%),
+          #101923;
+        color: var(--white);
+        font: 500 16px/1.65 Manrope, 'Microsoft YaHei', system-ui, sans-serif;
+      }
+      main {
+        width: min(92%, 580px);
+        margin: auto;
+        padding: 36px 0 64px;
+      }
+      a {
+        color: var(--gold);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      a:hover {
+        color: #fff;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--white);
+        font: italic 600 26px/1 Georgia, serif;
+        letter-spacing: -1.5px;
+      }
+      .brand span {
+        color: var(--gold);
+      }
+      .chip {
+        font-size: 13px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #14213180;
+        color: var(--white);
+      }
+      .card {
+        margin-top: 28px;
+        padding: clamp(22px, 4vw, 34px);
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #172738a8, #111c28cc);
+        backdrop-filter: blur(16px);
+      }
+      h1 {
+        font: 400 clamp(30px, 6vw, 44px)/1.15 Georgia, serif;
+        margin: 0 0 12px;
+      }
+      p {
+        color: var(--muted);
+        margin: 0 0 16px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 13.5px;
+        margin-bottom: 22px;
+      }
+      form {
+        margin: 22px 0 12px;
+      }
+      label {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border: 1px solid var(--line);
+        background: #101b2799;
+        padding: 18px;
+        border-radius: 16px;
+        margin: 12px 0;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+      }
+      label:hover {
+        border-color: #ffe1ab66;
+      }
+      label:has(:checked) {
+        background: #ffe1ab14;
+        border-color: var(--gold);
+      }
+      input {
+        accent-color: var(--gold);
+      }
+      b {
+        margin-left: auto;
+        white-space: nowrap;
+        color: var(--gold);
+        font: 600 20px Georgia, serif;
+      }
+      button {
+        border: none;
+        background: var(--gold);
+        color: #161a1f;
+        font: 700 16px Manrope, system-ui, sans-serif;
+        padding: 15px;
+        width: 100%;
+        border-radius: 999px;
+        margin-top: 14px;
+        cursor: pointer;
+        transition: background 0.2s, opacity 0.2s;
+      }
+      button:hover:not(:disabled) {
+        background: #fff1d3;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      #status {
+        overflow-wrap: anywhere;
+        color: var(--gold);
+        font-size: 14.5px;
+        min-height: 1.5em;
+        margin-top: 14px;
+      }
+      .help {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <a class="brand" id="home-link" href="/"
+          ><img src="assets/beacon.svg" alt="" width="30" height="30" />Leon<span>.</span></a
+        >
+        <a class="chip" id="lang-switch" href="/pay?lang=en">EN</a>
+      </div>
+      <div class="card">
+        <h1></h1>
+        <p id="note"></p>
+        <nav>
+          <a href="/packages">套餐详情</a>
+          <a href="/terms">服务条款</a>
+          <a href="/privacy">隐私政策</a>
+          <a href="/refund">退款政策</a>
+        </nav>
+        <form hidden>
+          <label><input type="radio" name="plan" value="landing" required /><span></span><b></b></label>
+          <label><input type="radio" name="plan" value="business" required /><span></span><b></b></label>
+          <button disabled>PayPal</button>
+        </form>
+        <p id="status" role="status" aria-live="polite"></p>
+        <div class="help">
+          <span id="help-copy"></span>
+          <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
+        </div>
+      </div>
+    </main>
+    <script type="module">
+      const q = new URLSearchParams(location.search)
+      const zh = (q.get('lang') || localStorage.getItem('leon-lang') || navigator.language)
+        .toLowerCase()
+        .startsWith('zh')
+      const t = (a, b) => (zh ? a : b)
+      document.documentElement.lang = zh ? 'zh-CN' : 'en'
+      const $ = (s) => document.querySelector(s),
+        form = $('form'),
+        btn = $('button'),
+        status = $('#status')
+      $('#home-link').href = zh ? '/?lang=zh' : '/?lang=en'
+      $('#lang-switch').href = zh ? '/pay?lang=en' : '/pay?lang=zh'
+      $('#lang-switch').textContent = zh ? 'English' : '中文'
+      $('h1').textContent = t('项目付款', 'Project checkout')
+      $('#note').textContent = t(
+        '请先与 Leon 确认项目范围和交付时间，再选择约定的建站套餐。一次性美元付款，付款后请保留交易编号。',
+        'Confirm scope and delivery with Leon before choosing your agreed package. One-time payment in USD.',
+      )
+      $('#help-copy').textContent = t(
+        '若 PayPal 付款邮箱与沟通邮箱不同，付款后请邮件告知交易编号：',
+        'If your PayPal email differs from our thread, email your transaction ID to ',
+      )
+      async function api(body) {
+        const res = await fetch(
+          '/api/paypal',
+          body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {},
+        )
+        if (!res.ok) throw Error()
+        return res.json()
+      }
+      if (!zh)
+        document.querySelectorAll('nav a').forEach((a, i) => {
+          a.href += '-en'
+          a.textContent = ['Packages', 'Terms', 'Privacy', 'Refunds'][i]
+        })
+      const unknown = t(
+        '付款状态待核实。请勿重复付款，请查看 PayPal 记录或联系我。',
+        'Payment unconfirmed. Do not pay again. Check PayPal activity or contact me.',
+      )
+      const offline = t('在线收款暂未开放，请邮件联系我。', 'Online checkout is unavailable. Please email me.')
+      try {
+        if (q.has('approved')) {
+          status.textContent = t('正在核实付款…', 'Verifying payment…')
+          const data = await api({ action: 'capture', id: q.get('token') })
+          if (!data.receipt) throw Error()
+          localStorage.removeItem('geo-pending')
+          $('h1').textContent = t('付款成功', 'Payment received')
+          $('#note').textContent = 'USD $' + data.amount
+          status.textContent =
+            t('请保留交易编号并邮件联系我确认项目安排：', 'Save this transaction ID and email me to arrange delivery: ') +
+            data.receipt
+        } else {
+          const data = await api()
+          for (const field of form.querySelectorAll('input')) {
+            field.nextElementSibling.textContent =
+              field.value === 'landing' ? t('单页建站', 'Single-page website') : t('企业站', 'Corporate website')
+            field.parentElement.querySelector('b').textContent = '$' + data.plans[field.value]
+          }
+          form.hidden = false
+          btn.disabled = !data.ready
+          btn.textContent = (data.sandbox ? 'TEST · ' : '') + t('前往 PayPal 付款', 'Continue to PayPal')
+          status.textContent = !data.ready
+            ? offline
+            : q.has('cancel')
+              ? t('已取消付款。', 'Checkout canceled.')
+              : ''
+          const pending = JSON.parse(localStorage.getItem('geo-pending') || 'null')
+          if (data.ready && pending && Date.now() < pending.until) {
+            form.plan.value = pending.plan
+            status.textContent = t('继续上次待付款订单 ', 'Resume pending order ') + pending.id
+          }
+          form.onsubmit = async (e) => {
+            e.preventDefault()
+            btn.disabled = true
+            const plan = form.plan.value
+            const change = !!pending && pending.plan !== plan
+            if (change && !confirm(t('更换套餐并创建新订单？', 'Change package and start a new order?'))) {
+              btn.disabled = false
+              return
+            }
+            try {
+              const result = await api({ action: 'create', plan, change })
+              if (result.id)
+                localStorage.setItem(
+                  'geo-pending',
+                  JSON.stringify({
+                    plan,
+                    id: result.id,
+                    until: pending?.id === result.id ? pending.until : Date.now() + 10800000,
+                  }),
+                )
+              location.assign(result.url)
+            } catch {
+              status.textContent = pending ? unknown : offline
+              btn.disabled = false
+            }
+          }
+          window.onpageshow = (e) => {
+            if (e.persisted) location.reload()
+          }
+        }
+      } catch {
+        status.textContent = q.has('approved') ? unknown : offline
+      }
+    </script>
+  </body>
 </html>

@@ -1,12 +1,395 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Website design packages | Leon’s World</title><meta name="description" content="Choose by project scope. Confirm deliverables and timing by email before paying.">
-<link rel="canonical" href="https://geosuite.site/packages-en"><link rel="alternate" hreflang="zh-CN" href="https://geosuite.site/packages"><link rel="alternate" hreflang="en" href="https://geosuite.site/packages-en">
-<style>
-*{box-sizing:border-box}body{margin:auto;width:min(92%,1040px);background:radial-gradient(ellipse at 12% 0,#213446,transparent 60%),#101923;color:#e9edf1;font:17px/1.8 system-ui;padding:32px 0 56px}a{color:#efd09b;text-underline-offset:5px}header{display:flex;justify-content:space-between}h1{font:normal clamp(36px,6vw,68px)/1.2 Georgia,serif;margin:9vh 0 12px}h2{font-size:22px;margin:0}p{color:#c7d1dc;max-width:76ch}main{display:grid;gap:18px;margin:36px 0}section{border:1px solid #ffffff30;background:#ffffff05;border-radius:20px;padding:clamp(18px,3vw,36px)}footer{border-top:1px solid #ffffff30;padding-top:24px;font-size:15px}strong{color:#efce94;display:block;font:42px Georgia;margin:12px 0}nav{margin:16px 0}a:hover{color:white}@media(min-width:760px){main{grid-template-columns:1fr 1fr}section:last-child{grid-column:1/-1}}
-</style></head><body><header><a href="/?lang=en">← Leon’s World</a><a href="/packages">中文</a></header>
-<h1>Website design packages</h1><p>Choose by project scope. Confirm deliverables and timing by email before paying.</p><main><section><h2>Single-page website</h2><strong>US$299</strong><p>For one product or service. One responsive landing page with a hero, benefits, examples, FAQs and an email enquiry link. Includes design, front-end development, search metadata and launch assistance.</p><a href="mailto:pandazhangnj@gmail.com?subject=Single-page%20website%20%C2%B7%20US%24299">Discuss this package ↗</a></section>
-<section><h2>Corporate website</h2><strong>US$999</strong><p>For teams presenting multiple services. Suggested pages include home, about, services, work and contact. Includes shared navigation, responsive layouts, per-page metadata, a sitemap and launch assistance. Confirm the page count in your brief.</p><a href="mailto:pandazhangnj@gmail.com?subject=Corporate%20website%20%C2%B7%20US%24999">Discuss this package ↗</a></section>
-<section><h2>What to prepare</h2><p>Send your logo, copy, images and target markets. Bilingual layouts can use supplied Chinese and English copy. Agree on languages, revisions, source files and schedule in writing. Confirm translation, domains, hosting, maintenance and custom backends separately.</p></section></main>
-<a href="/pay?lang=en">Already agreed on scope? View checkout →</a>
-<footer><nav><a href="/packages-en">Website design packages</a> · <a href="/privacy-en">Privacy policy</a> · <a href="/refund-en">Refund policy</a> · <a href="/terms-en">Terms of service</a></nav>Leon’s World · <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a> · 2026-12-15</footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Website Design Packages | Leon’s World</title>
+    <meta
+      name="description"
+      content="Transparent bilingual website packages (Single-page US$299 / Corporate US$999). Confirm deliverables and timeline before paying."
+    />
+    <meta name="theme-color" content="#101923" />
+    <link rel="icon" href="assets/beacon.svg" />
+    <link rel="preload" as="font" href="assets/Manrope.woff2" type="font/woff2" crossorigin />
+    <link rel="canonical" href="https://geosuite.site/packages-en" />
+    <link rel="alternate" hreflang="zh-CN" href="https://geosuite.site/packages" />
+    <link rel="alternate" hreflang="en" href="https://geosuite.site/packages-en" />
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url(assets/Manrope.woff2) format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      :root {
+        --gold: #ffe1ab;
+        --white: #fffaf1;
+        --muted: #c2cedb;
+        --line: #ffffff24;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background:
+          radial-gradient(ellipse 75% 55% at 15% 0%, #1f364d 0%, transparent 62%),
+          radial-gradient(ellipse 60% 45% at 88% 12%, #2b241866 0%, transparent 58%),
+          #101923;
+        color: var(--white);
+        font: 500 16px/1.75 Manrope, system-ui, sans-serif;
+      }
+      a {
+        color: var(--gold);
+        text-decoration: none;
+        transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
+      }
+      a:hover {
+        color: #fff;
+      }
+      a:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 4px;
+      }
+      .wrap {
+        width: min(92%, 1060px);
+        margin: auto;
+        padding: 32px 0 64px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--white);
+        font: italic 600 28px/1 Georgia, serif;
+        letter-spacing: -1.5px;
+      }
+      .brand span {
+        color: var(--gold);
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 14px;
+      }
+      .chip {
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #14213180;
+        backdrop-filter: blur(14px);
+        color: var(--white);
+      }
+      .chip:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .hero {
+        margin: 8vh 0 42px;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--gold);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        margin-bottom: 14px;
+      }
+      .eyebrow i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: 0 0 16px #ffbc55;
+      }
+      h1 {
+        font: 400 clamp(38px, 5.6vw, 68px)/1.08 Georgia, serif;
+        letter-spacing: -0.04em;
+        margin: 0 0 14px;
+      }
+      .lead {
+        color: var(--muted);
+        max-width: 60ch;
+        margin: 0;
+        font-size: clamp(15px, 1.3vw, 18px);
+      }
+      main {
+        display: grid;
+        gap: 22px;
+        margin: 36px 0;
+      }
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #172738a8, #111c28cc);
+        backdrop-filter: blur(16px);
+        border-radius: 24px;
+        padding: clamp(22px, 3.2vw, 36px);
+      }
+      .card.featured {
+        border-color: #ffe1ab66;
+        box-shadow: 0 18px 48px #050c1580, inset 0 1px 0 #ffe1ab33;
+      }
+      .badge {
+        position: absolute;
+        top: 22px;
+        right: 22px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #ffe1ab22;
+        border: 1px solid #ffe1ab66;
+        color: var(--gold);
+      }
+      .card h2 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      .sub {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .price {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 18px 0 14px;
+      }
+      .price strong {
+        color: var(--gold);
+        font: 400 clamp(38px, 4vw, 48px)/1 Georgia, serif;
+      }
+      .price span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .desc {
+        color: var(--muted);
+        margin: 0 0 18px;
+        font-size: 15px;
+      }
+      ul.list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 26px;
+        display: grid;
+        gap: 10px;
+        font-size: 14.5px;
+        color: #e9eff5;
+      }
+      ul.list li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      ul.list li::before {
+        content: '✓';
+        color: var(--gold);
+        font-weight: 700;
+        flex: none;
+      }
+      .card-actions {
+        margin-top: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 22px;
+        border-radius: 999px;
+        background: var(--gold);
+        color: #161a1f;
+        font-weight: 700;
+        font-size: 14.5px;
+      }
+      .btn-primary:hover {
+        background: #fff1d3;
+        color: #161a1f;
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--white);
+        font-size: 14px;
+      }
+      .btn-ghost:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .note-grid {
+        display: grid;
+        gap: 18px;
+        margin-top: 12px;
+      }
+      .note-grid h3 {
+        font-size: 15px;
+        color: var(--gold);
+        margin: 0 0 6px;
+      }
+      .note-grid p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14.5px;
+      }
+      .pay-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 26px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: #14213180;
+        margin: 26px 0 42px;
+      }
+      .pay-bar p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+        font-size: 14px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      @media (min-width: 780px) {
+        main {
+          grid-template-columns: 1fr 1fr;
+        }
+        .card.full {
+          grid-column: 1 / -1;
+        }
+        .note-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="/?lang=en"
+          ><img src="assets/beacon.svg" alt="" width="32" height="32" />Leon<span>.</span></a
+        >
+        <div class="top-actions">
+          <a class="chip" href="/?lang=en#work">Templates</a>
+          <a class="chip" href="/packages">中文</a>
+        </div>
+      </header>
+
+      <div class="hero">
+        <div class="eyebrow"><i></i>TRANSPARENT PRICING</div>
+        <h1>Website design packages</h1>
+        <p class="lead">
+          Choose by project scope. Every site is built with fast, clean native code and full source handoff. We confirm deliverables and timing in writing before payment.
+        </p>
+      </div>
+
+      <main>
+        <section class="card">
+          <h2>Single-page website</h2>
+          <p class="sub">For product launches, personal brands &amp; focused offers</p>
+          <div class="price"><strong>US$299</strong><span>one-time · 3–5 business days</span></div>
+          <p class="desc">A focused, responsive landing page designed around one clear visitor action.</p>
+          <ul class="list">
+            <li>1 responsive landing page (hero, benefits, examples, FAQs, enquiry path)</li>
+            <li>Custom visual hierarchy &amp; subtle motion tuned for mobile and desktop</li>
+            <li>Core search metadata (Title, Description, Open Graph preview)</li>
+            <li>Domain launch assistance on Cloudflare Pages + full source files</li>
+          </ul>
+          <div class="card-actions">
+            <a class="btn-primary" href="/?lang=en&brief=landing">Send a brief ↗</a>
+            <a class="btn-ghost" href="mailto:pandazhangnj@gmail.com?subject=Single-page%20website%20%C2%B7%20US%24299">Email me</a>
+          </div>
+        </section>
+
+        <section class="card featured">
+          <span class="badge">MOST POPULAR</span>
+          <h2>Corporate website</h2>
+          <p class="sub">For teams showcasing multiple services &amp; global markets</p>
+          <div class="price"><strong>US$999</strong><span>one-time · 7–14 business days</span></div>
+          <p class="desc">A structured multi-page site built for credibility, bilingual reach and search visibility.</p>
+          <ul class="list">
+            <li>Multi-page architecture (Home, About, Services, Work, Contact — confirmed in brief)</li>
+            <li>Bilingual Chinese &amp; English layout support with shared navigation</li>
+            <li>Per-page SEO metadata, XML sitemap and structured data</li>
+            <li>Performance tuning, enquiry form setup, launch help &amp; source handoff</li>
+          </ul>
+          <div class="card-actions">
+            <a class="btn-primary" href="/?lang=en&brief=business">Send a brief ↗</a>
+            <a class="btn-ghost" href="mailto:pandazhangnj@gmail.com?subject=Corporate%20website%20%C2%B7%20US%24999">Email me</a>
+          </div>
+        </section>
+
+        <section class="card full">
+          <h2>What to prepare &amp; how delivery works</h2>
+          <div class="note-grid">
+            <div>
+              <h3>What you supply</h3>
+              <p>Logo, copy, product photos or reference sites, plus your target markets and ideal launch date.</p>
+            </div>
+            <div>
+              <h3>Written scope first</h3>
+              <p>Languages, page count, revision rounds, source handoff and schedule are agreed in writing before payment.</p>
+            </div>
+            <div>
+              <h3>Optional add-ons</h3>
+              <p>Copy translation, domain registration, ongoing maintenance, custom backends or 2.5D motion reels are scoped separately.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="pay-bar">
+        <p>Already confirmed your project scope and timeline with Leon?</p>
+        <a class="btn-primary" href="/pay?lang=en">Go to checkout →</a>
+      </div>
+
+      <footer>
+        <nav>
+          <a href="/packages-en">Packages</a>
+          <a href="/privacy-en">Privacy policy</a>
+          <a href="/refund-en">Refund policy</a>
+          <a href="/terms-en">Terms of service</a>
+        </nav>
+        <div>Leon’s World · <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a> · 2026</div>
+      </footer>
+    </div>
+  </body>
+</html>

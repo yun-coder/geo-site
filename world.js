@@ -12,6 +12,7 @@ if (en) {
   $('meta[name=description]').content =
     'Independent front-end engineer building bilingual websites for global brands. Explore interactive templates and request a quote.'
   document.querySelectorAll('[data-en]').forEach((el) => (el.innerHTML = el.dataset.en))
+  $('input[name=contact]').placeholder = 'Your email or WhatsApp / WeChat (required)'
   $('textarea').placeholder = 'Product, target markets, budget and ideal launch date…'
 }
 $('#lang').textContent = en ? 'EN / 中' : '中 / EN'
@@ -27,32 +28,91 @@ $('#lang').onclick = () => {
 document.querySelectorAll('.grid a').forEach((a) => (a.href += '&lang=' + lang))
 const dialog = $('dialog'),
   form = $('form'),
-  note = $('output')
+  note = $('output'),
+  submitBtn = $('#submit-brief')
 document.querySelectorAll('[data-contact]').forEach((b) => (b.onclick = () => dialog.showModal()))
 $('.close').onclick = () => dialog.close()
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  dialog.addEventListener('click', (e) => {
+    if (e.target !== dialog) return
+    const r = dialog.getBoundingClientRect()
+    if (r.top <= e.clientY && e.clientY <= r.bottom && r.left <= e.clientX && e.clientX <= r.right) return
+    dialog.close()
+  })
+}
 if (/^[012]$/.test(params.get('brief'))) {
   $('select').selectedIndex = Number(params.get('brief')) + 1
   dialog.showModal()
+} else if (params.get('brief') === 'landing') {
+  $('select').selectedIndex = 4
+  dialog.showModal()
+} else if (params.get('brief') === 'business') {
+  $('select').selectedIndex = 5
+  dialog.showModal()
 }
-function brief() {
-  return $('select').value + '\n' + $('textarea').value.trim()
+function briefText() {
+  return (
+    $('select').value +
+    '\n' +
+    text('联系方式：', 'Contact: ') +
+    $('input[name=contact]').value.trim() +
+    '\n' +
+    $('textarea').value.trim()
+  )
 }
-form.onsubmit = (e) => {
-  e.preventDefault()
+function openMailto() {
   location.href =
     'mailto:pandazhangnj@gmail.com?subject=' +
     encodeURIComponent(text('独立站咨询 — ', 'Website enquiry — ') + $('select').value) +
     '&body=' +
-    encodeURIComponent(brief())
+    encodeURIComponent(briefText())
+}
+form.onsubmit = async (e) => {
+  e.preventDefault()
+  if (!form.reportValidity()) return
+  submitBtn.disabled = true
+  note.textContent = text('正在提交…', 'Sending…')
+  try {
+    const res = await fetch('/api/inquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        template: $('select').value,
+        contact: $('input[name=contact]').value.trim(),
+        brief: $('textarea').value.trim(),
+        company: $('input[name=company]').value,
+        lang,
+      }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.ok) throw new Error(data.error || 'failed')
+    note.textContent = text(
+      '已收到你的需求（编号 ' + data.id + '），通常 24 小时内回复。',
+      'Brief received (' + data.id + '). I usually reply within 24 hours.',
+    )
+    $('textarea').value = ''
+  } catch {
+    openMailto()
+    note.textContent = text(
+      '在线提交暂不可用，已尝试打开邮件应用；也可点击“复制”手动发送。',
+      'Direct submit unavailable — opened email app instead, or copy the brief.',
+    )
+  } finally {
+    submitBtn.disabled = false
+  }
+}
+$('#mailto').onclick = () => {
+  if (!form.reportValidity()) return
+  openMailto()
   note.textContent = text(
-    '没有打开邮件应用？可复制需求后手动发送。',
-    'No email app? Copy the brief instead.',
+    '没有打开邮件应用？可点击“复制”后手动发送。',
+    'No email app? Click Copy and send manually.',
   )
 }
 $('#copy').onclick = async () => {
   if (!form.reportValidity()) return
   try {
-    await navigator.clipboard.writeText(brief())
+    await navigator.clipboard.writeText(briefText())
     note.textContent = text('已复制需求', 'Brief copied')
   } catch {
     $('textarea').select()
@@ -67,22 +127,6 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const reduced = () => reduce.matches || params.has('reducedMotion')
 const still = () => reduced() || capture
 const compact = matchMedia('(max-width:800px),(max-aspect-ratio:4/5)')
-const monitor = $('.desktop')
-const evening = $('.evening')
-const screens = Array.from(document.querySelectorAll('.grid a'), (link, index) => {
-  const slide = new Image()
-  slide.alt = ''
-  slide.src = 'assets/screen-' + index + '-' + lang + '.webp'
-  slide.hidden = index !== 0
-  $('.display').append(slide)
-  function choose() {
-    screens.forEach((img, n) => img.hidden = n !== index)
-  }
-  link.addEventListener('mouseenter', choose)
-  link.addEventListener('focus', choose)
-  link.addEventListener('touchstart', choose, {passive:true})
-  return slide
-})
 const coast = $('.coast'),
   room = $('.room'),
   branches = $('.branches')
@@ -148,8 +192,7 @@ function paint() {
   const zoom = flat ? 0 : ease(t / 0.88)
   const door = flat ? Number(i > 0) : ease((t - 0.32) / 0.37)
   const gallery = ease(1 - Math.abs(t - 2) * 1.7)
-  const sunset = flat ? Number(i === 3) : ease((t-2.32)/.36)
-  const inside = flat ? Number(i >= 2) : ease((t-1.32)/.36)
+  const sunset = ease(t - 2.25)
   const drift = flat ? 0 : Math.max(0, t - 1)
   const x = still() ? 0 : dx,
     y = still() ? 0 : dy
@@ -158,26 +201,25 @@ function paint() {
   coast.style.visibility = door >= 1 ? 'hidden' : 'visible'
   coast.style.transform =
     'translate3d(' + (pan + x * 5) + 'px,' + y * 4 + 'px,0) scale(' + (1.035 + zoom * 0.65) + ')'
-  room.style.visibility = door === 0 || inside === 1 ? 'hidden' : 'visible'
+  room.style.visibility = door === 0 ? 'hidden' : 'visible'
   room.style.opacity = door
-  room.style.transform = 'translate3d('+(-spare*(mobile ? .305 : .05)+x*8)+'px,'+y*5+'px,0) scale('+(1.035+drift*.145)+')'
-  monitor.style.visibility = inside === 0 || sunset === 1 ? 'hidden' : 'visible'
-  monitor.style.opacity = inside
-  const screenScale = mobile ? Math.max(.99,Math.min(1.15,.91*innerWidth/(coast.offsetWidth*.219))) : 1.43
-  const screenLeft = mobile ? -.154*coast.offsetWidth : .714*innerWidth-.5*innerWidth-.154*coast.offsetWidth
-  monitor.style.transformOrigin = '65.4% 57%'
-  monitor.style.transform = 'translate3d('+(screenLeft+x*6)+'px,'+ (mobile ? -innerHeight*.265 : y*6-26)+'px,0) scale('+(screenScale+(flat?0:(t-2)*.065))+')'
-  evening.style.visibility = sunset === 0 ? 'hidden' : 'visible'
-  evening.style.opacity = sunset
-  evening.style.transform = 'translate3d('+(-spare*(mobile ? .336 : .08)+x*7)+'px,'+y*6+'px,0) scale('+(1.04+(1-sunset)*.1)+')'
-  branches.style.visibility = door >= 1 ? 'hidden' : 'visible'
-  branches.style.opacity = 1 - door
+  room.style.transform =
+    'translate3d(' +
+    (-spare * (mobile ? 0.36 + 0.06 * sunset : 0.05) + x * 9) +
+    'px,' +
+    y * 5 +
+    'px,0) scale(' +
+    (1.04 + (1 - door) * 0.14 + drift * 0.065) +
+    ')'
+  $('.night').style.opacity = sunset
+  branches.style.visibility = door >= 1 && sunset === 0 ? 'hidden' : 'visible'
+  branches.style.opacity = 1 - door + sunset * 0.75
   branches.style.transformOrigin = 'center'
   branches.style.transform =
     'translate3d(' + -x * 19 + 'px,' + -y * 12 + 'px,0) scale(' + (1.075 + (zoom - sunset) * 0.66) + ')'
   $('.shade').style.setProperty(
     '--dim',
-    0.12 * door - 0.09 * gallery + (mobile ? 0.10 * (door-gallery) : 0),
+    0.12 * door + 0.45 * gallery + 0.15 * sunset + (mobile ? 0.23 * door : 0),
   )
   const delta = t - i
   chapters[i].style.opacity = flat ? 1 : 1 - 0.22 * ease((Math.abs(delta) - 0.27) / 0.23)
@@ -223,7 +265,7 @@ const ripples = Array.from({ length: 100 }, (_, i) => [
   i * 0.35,
 ])
 function wave(ms) {
-  if (current !== 0 || still()) {
+  if (current !== 0 || still() || document.hidden) {
     ctx.clearRect(0, 0, 1200, 675)
     return
   }
@@ -237,10 +279,11 @@ function wave(ms) {
 let waveId
 function startWaves() {
   cancelAnimationFrame(waveId)
-  waveId = requestAnimationFrame(wave)
+  if (!document.hidden) waveId = requestAnimationFrame(wave)
 }
 new MutationObserver(startWaves).observe(chapters[0], { attributes: true, attributeFilter: ['inert'] })
 reduce.addEventListener('change', startWaves)
+document.addEventListener('visibilitychange', startWaves)
 startWaves()
 
 // Local filtered noise with slow swells. No audio request or autoplay.

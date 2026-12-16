@@ -1,12 +1,395 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>建站套餐 | Leon’s World</title><meta name="description" content="按网站目标选择套餐，付款前通过邮件确认交付清单和时间。">
-<link rel="canonical" href="https://geosuite.site/packages"><link rel="alternate" hreflang="zh-CN" href="https://geosuite.site/packages"><link rel="alternate" hreflang="en" href="https://geosuite.site/packages-en">
-<style>
-*{box-sizing:border-box}body{margin:auto;width:min(92%,1040px);background:radial-gradient(ellipse at 12% 0,#213446,transparent 60%),#101923;color:#e9edf1;font:17px/1.8 system-ui;padding:32px 0 56px}a{color:#efd09b;text-underline-offset:5px}header{display:flex;justify-content:space-between}h1{font:normal clamp(36px,6vw,68px)/1.2 Georgia,serif;margin:9vh 0 12px}h2{font-size:22px;margin:0}p{color:#c7d1dc;max-width:76ch}main{display:grid;gap:18px;margin:36px 0}section{border:1px solid #ffffff30;background:#ffffff05;border-radius:20px;padding:clamp(18px,3vw,36px)}footer{border-top:1px solid #ffffff30;padding-top:24px;font-size:15px}strong{color:#efce94;display:block;font:42px Georgia;margin:12px 0}nav{margin:16px 0}a:hover{color:white}@media(min-width:760px){main{grid-template-columns:1fr 1fr}section:last-child{grid-column:1/-1}}
-</style></head><body><header><a href="/?lang=zh">← Leon’s World</a><a href="/packages-en">English</a></header>
-<h1>建站套餐</h1><p>按网站目标选择套餐，付款前通过邮件确认交付清单和时间。</p><main><section><h2>单页建站</h2><strong>US$299</strong><p>适合推广一项服务或产品。一个响应式长页面，建议包含首屏介绍、核心卖点、案例、常见问题和邮件咨询入口。提供页面设计、前端开发、基础搜索信息和上线协助。</p><a href="mailto:pandazhangnj@gmail.com?subject=%E5%8D%95%E9%A1%B5%E5%BB%BA%E7%AB%99%20%C2%B7%20US%24299">咨询此套餐 ↗</a></section>
-<section><h2>企业站</h2><strong>US$999</strong><p>适合展示多项服务与案例的团队。建议结构为首页、公司介绍、服务、案例和联系页。包含统一导航、移动端适配、各页搜索信息、站点地图和上线协助。页面数量以项目确认单为准。</p><a href="mailto:pandazhangnj@gmail.com?subject=%E4%BC%81%E4%B8%9A%E7%AB%99%20%C2%B7%20US%24999">咨询此套餐 ↗</a></section>
-<section><h2>准备与交付</h2><p>请提供标志、文案、图片和目标市场。可用中英文素材制作双语页面。语种、修改轮次、源码交付和排期在开工前书面确认。翻译、域名、托管、持续维护及定制后台另行确认。</p></section></main>
-<a href="/pay?lang=zh">已确认项目范围？查看付款页 →</a>
-<footer><nav><a href="/packages">建站套餐</a> · <a href="/privacy">隐私政策</a> · <a href="/refund">退款政策</a> · <a href="/terms">服务条款</a></nav>Leon’s World · <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a> · 2026-12-15</footer></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>建站套餐 | Leon’s World</title>
+    <meta
+      name="description"
+      content="按网站目标选择透明建站套餐（单页建站 US$299 / 企业站 US$999），付款前书面确认交付清单与排期。"
+    />
+    <meta name="theme-color" content="#101923" />
+    <link rel="icon" href="assets/beacon.svg" />
+    <link rel="preload" as="font" href="assets/Manrope.woff2" type="font/woff2" crossorigin />
+    <link rel="canonical" href="https://geosuite.site/packages" />
+    <link rel="alternate" hreflang="zh-CN" href="https://geosuite.site/packages" />
+    <link rel="alternate" hreflang="en" href="https://geosuite.site/packages-en" />
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url(assets/Manrope.woff2) format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      :root {
+        --gold: #ffe1ab;
+        --white: #fffaf1;
+        --muted: #c2cedb;
+        --line: #ffffff24;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background:
+          radial-gradient(ellipse 75% 55% at 15% 0%, #1f364d 0%, transparent 62%),
+          radial-gradient(ellipse 60% 45% at 88% 12%, #2b241866 0%, transparent 58%),
+          #101923;
+        color: var(--white);
+        font: 500 16px/1.75 Manrope, 'Microsoft YaHei', system-ui, sans-serif;
+      }
+      a {
+        color: var(--gold);
+        text-decoration: none;
+        transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
+      }
+      a:hover {
+        color: #fff;
+      }
+      a:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 4px;
+      }
+      .wrap {
+        width: min(92%, 1060px);
+        margin: auto;
+        padding: 32px 0 64px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--white);
+        font: italic 600 28px/1 Georgia, serif;
+        letter-spacing: -1.5px;
+      }
+      .brand span {
+        color: var(--gold);
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 14px;
+      }
+      .chip {
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #14213180;
+        backdrop-filter: blur(14px);
+        color: var(--white);
+      }
+      .chip:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .hero {
+        margin: 8vh 0 42px;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--gold);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        margin-bottom: 14px;
+      }
+      .eyebrow i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: 0 0 16px #ffbc55;
+      }
+      h1 {
+        font: 550 clamp(36px, 5.4vw, 64px)/1.15 Manrope, 'Microsoft YaHei', sans-serif;
+        letter-spacing: -0.03em;
+        margin: 0 0 14px;
+      }
+      .lead {
+        color: var(--muted);
+        max-width: 60ch;
+        margin: 0;
+        font-size: clamp(15px, 1.3vw, 18px);
+      }
+      main {
+        display: grid;
+        gap: 22px;
+        margin: 36px 0;
+      }
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #172738a8, #111c28cc);
+        backdrop-filter: blur(16px);
+        border-radius: 24px;
+        padding: clamp(22px, 3.2vw, 36px);
+      }
+      .card.featured {
+        border-color: #ffe1ab66;
+        box-shadow: 0 18px 48px #050c1580, inset 0 1px 0 #ffe1ab33;
+      }
+      .badge {
+        position: absolute;
+        top: 22px;
+        right: 22px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #ffe1ab22;
+        border: 1px solid #ffe1ab66;
+        color: var(--gold);
+      }
+      .card h2 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      .sub {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .price {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 18px 0 14px;
+      }
+      .price strong {
+        color: var(--gold);
+        font: 400 clamp(38px, 4vw, 48px)/1 Georgia, serif;
+      }
+      .price span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .desc {
+        color: var(--muted);
+        margin: 0 0 18px;
+        font-size: 15px;
+      }
+      ul.list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 26px;
+        display: grid;
+        gap: 10px;
+        font-size: 14.5px;
+        color: #e9eff5;
+      }
+      ul.list li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      ul.list li::before {
+        content: '✓';
+        color: var(--gold);
+        font-weight: 700;
+        flex: none;
+      }
+      .card-actions {
+        margin-top: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 22px;
+        border-radius: 999px;
+        background: var(--gold);
+        color: #161a1f;
+        font-weight: 700;
+        font-size: 14.5px;
+      }
+      .btn-primary:hover {
+        background: #fff1d3;
+        color: #161a1f;
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--white);
+        font-size: 14px;
+      }
+      .btn-ghost:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .note-grid {
+        display: grid;
+        gap: 18px;
+        margin-top: 12px;
+      }
+      .note-grid h3 {
+        font-size: 15px;
+        color: var(--gold);
+        margin: 0 0 6px;
+      }
+      .note-grid p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14.5px;
+      }
+      .pay-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 26px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: #14213180;
+        margin: 26px 0 42px;
+      }
+      .pay-bar p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+        font-size: 14px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      @media (min-width: 780px) {
+        main {
+          grid-template-columns: 1fr 1fr;
+        }
+        .card.full {
+          grid-column: 1 / -1;
+        }
+        .note-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="/?lang=zh"
+          ><img src="assets/beacon.svg" alt="" width="32" height="32" />Leon<span>.</span></a
+        >
+        <div class="top-actions">
+          <a class="chip" href="/?lang=zh#work">模板展厅</a>
+          <a class="chip" href="/packages-en">English</a>
+        </div>
+      </header>
+
+      <div class="hero">
+        <div class="eyebrow"><i></i>TRANSPARENT PRICING</div>
+        <h1>建站套餐与交付标准</h1>
+        <p class="lead">
+          按业务阶段选择方案，所有页面均为纯原生高性能代码与完整源码交付。付款前先确认交付清单与上线排期。
+        </p>
+      </div>
+
+      <main>
+        <section class="card">
+          <h2>单页建站</h2>
+          <p class="sub">适合新品发布、个人品牌、单品出海验证</p>
+          <div class="price"><strong>US$299</strong><span>一次性费用 · 约 3–5 个工作日</span></div>
+          <p class="desc">围绕单一核心转化目标打造的高质感响应式落地页，兼顾加载速度与移动端体验。</p>
+          <ul class="list">
+            <li>1 个完整响应式长页面（首屏、核心卖点、案例、FAQ、询盘入口）</li>
+            <li>定制视觉排版与轻量微交互动效，手机/桌面双端精调</li>
+            <li>基础 SEO 元数据（Title / Description / OG 分享摘要）</li>
+            <li>Cloudflare Pages / 域名绑定上线协助 + 完整源码交付</li>
+          </ul>
+          <div class="card-actions">
+            <a class="btn-primary" href="/?lang=zh&brief=landing">在线咨询此套餐 ↗</a>
+            <a class="btn-ghost" href="mailto:pandazhangnj@gmail.com?subject=%E5%8D%95%E9%A1%B5%E5%BB%BA%E7%AB%99%20%C2%B7%20US%24299">邮件沟通</a>
+          </div>
+        </section>
+
+        <section class="card featured">
+          <span class="badge">推荐 · 出海品牌</span>
+          <h2>企业站</h2>
+          <p class="sub">适合展示多业务线、案例库与中英双语品牌形象</p>
+          <div class="price"><strong>US$999</strong><span>一次性费用 · 约 7–14 个工作日</span></div>
+          <p class="desc">系统化的多页面品牌官网架构，强化专业信任感与全球搜索收录表现。</p>
+          <ul class="list">
+            <li>多页面结构（建议：首页、公司介绍、服务、案例、联系页，以确认单为准）</li>
+            <li>支持中英文双语布局、统一导航体系与全站移动端深度适配</li>
+            <li>独立页面 SEO 元数据、站点地图（sitemap.xml）与结构化数据</li>
+            <li>性能调优、询盘表单联调、域名上线协助与完整源码交付</li>
+          </ul>
+          <div class="card-actions">
+            <a class="btn-primary" href="/?lang=zh&brief=business">在线咨询此套餐 ↗</a>
+            <a class="btn-ghost" href="mailto:pandazhangnj@gmail.com?subject=%E4%BC%81%E4%B8%9A%E7%AB%99%20%C2%B7%20US%24999">邮件沟通</a>
+          </div>
+        </section>
+
+        <section class="card full">
+          <h2>开工前准备与交付说明</h2>
+          <div class="note-grid">
+            <div>
+              <h3>你需要准备</h3>
+              <p>品牌标志（Logo）、产品文案、实拍图或参考网站链接，以及目标市场与期望上线日期。</p>
+            </div>
+            <div>
+              <h3>书面确认再付款</h3>
+              <p>语种数量、页面清单、修改轮次、源码交付方式与排期均在开工前书面确认，无隐形收费。</p>
+            </div>
+            <div>
+              <h3>增值与另行确认项</h3>
+              <p>专业文案翻译、域名注册、第三方托管费、持续运维、定制后台或 2.5D 品牌动效短片可按需加购。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="pay-bar">
+        <p>已经与 Leon 书面确认项目范围和排期？</p>
+        <a class="btn-primary" href="/pay?lang=zh">前往项目付款页 →</a>
+      </div>
+
+      <footer>
+        <nav>
+          <a href="/packages">建站套餐</a>
+          <a href="/privacy">隐私政策</a>
+          <a href="/refund">退款政策</a>
+          <a href="/terms">服务条款</a>
+        </nav>
+        <div>Leon’s World · <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a> · 2026</div>
+      </footer>
+    </div>
+  </body>
+</html>

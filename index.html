@@ -10,17 +10,24 @@
     />
     <meta name="theme-color" content="#101923" />
     <link rel="icon" href="assets/beacon.svg" />
-    <link rel="preload" as="image" href="assets/co.webp" />
+    <link rel="preload" as="image" href="assets/co.webp" fetchpriority="high" />
+    <link rel="preload" as="font" href="assets/Manrope.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="world.css" />
     <script defer src="assets/liquid-glass.js"></script>
     <script defer src="world.js"></script>
     <script defer src="tide-glass.js"></script>
-    <link rel="canonical" href="https://geosuite.site/">
-    <meta property="og:title" content="Leon’s World | Bilingual Web Design &amp; Development">
-    <meta property="og:description" content="Chinese and English landing pages and corporate websites. Explore designs and compare USD 299 and USD 999 packages.">
-    <meta property="og:url" content="https://geosuite.site/">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="https://geosuite.site/assets/co.webp">
+    <link rel="canonical" href="https://geosuite.site/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://geosuite.site/" />
+    <link rel="alternate" hreflang="en" href="https://geosuite.site/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://geosuite.site/" />
+    <meta property="og:title" content="Leon 的世界 | 中英文独立站设计与开发" />
+    <meta property="og:description" content="8 年前端开发经验，为国内与出海品牌打造高质感中英文独立站。体验原创模板，查看 US$299 / US$999 透明建站套餐。" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://geosuite.site/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://geosuite.site/assets/co.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Leon’s World · 中英文独立站设计与开发","url":"https://geosuite.site/","serviceType":"Bilingual website design and development","offers":[{"@type":"Offer","name":"Single-page website","price":"299","priceCurrency":"USD","url":"https://geosuite.site/packages-en"},{"@type":"Offer","name":"Corporate website","price":"999","priceCurrency":"USD","url":"https://geosuite.site/packages-en"}]}</script>
     <script defer src="/package-link.js"></script>
   </head>
@@ -31,16 +38,10 @@
           <img fetchpriority="high" src="assets/co.webp" alt="" /><canvas></canvas>
         </div>
         <div class="world room">
-          <img src="assets/desk.webp" alt="" />
+          <img src="assets/desk.webp" alt="" decoding="async" fetchpriority="low" />
+          <div class="night"></div>
         </div>
-        <div class="world desktop" style="opacity:0">
-          <img src="assets/monitor.webp" alt="">
-          <div class="display"></div>
-        </div>
-        <div class="world evening" style="opacity:0">
-          <img src="assets/night.webp" alt="">
-        </div>
-        <div class="world branches"><img src="assets/needles.webp" alt="" /></div>
+        <div class="world branches"><img src="assets/needles.webp" alt="" decoding="async" fetchpriority="low" /></div>
         <div class="shade"></div>
       </div>
       <header>
@@ -122,18 +123,18 @@
           </p>
           <div class="grid">
             <div>
-              <img src="assets/olea.webp" alt="" /><a href="demo.html?site=0"
+              <img src="assets/olea.webp" alt="Olea 护肤电商模板预览" loading="lazy" decoding="async" fetchpriority="low" /><a href="demo.html?site=0"
                 ><strong>Olea</strong><small data-en="Skincare shop">护肤电商</small><b>↗</b></a
               >
             </div>
             <div>
-              <img src="assets/forma.webp" alt="" /><a href="demo.html?site=1"
+              <img src="assets/forma.webp" alt="Forma 建筑事务所模板预览" loading="lazy" decoding="async" fetchpriority="low" /><a href="demo.html?site=1"
                 ><strong>Forma</strong><small data-en="Architecture studio">建筑事务所</small
                 ><b>↗</b></a
               >
             </div>
             <div>
-              <img src="assets/pulse.webp" alt="" /><a href="demo.html?site=2"
+              <img src="assets/pulse.webp" alt="Pulse 耳机新品发布模板预览" loading="lazy" decoding="async" fetchpriority="low" /><a href="demo.html?site=2"
                 ><strong>Pulse</strong><small data-en="Audio launch">耳机新品发布</small><b>↗</b></a
               >
             </div>
@@ -150,6 +151,11 @@
           <div class="actions">
             <button class="primary" data-contact><span data-en="Write a brief">填写需求</span> ↗</button
             ><a class="line" href="/packages" data-en="Plans &amp; payment ↗">套餐与付款 ↗</a>
+          </div>
+          <div class="legal-links">
+            <a href="/privacy" data-legal="privacy" data-en="Privacy">隐私政策</a>
+            <a href="/refund" data-legal="refund" data-en="Refunds">退款政策</a>
+            <a href="/terms" data-legal="terms" data-en="Terms">服务条款</a>
           </div>
         </section>
       </main>
@@ -186,33 +192,49 @@
         </button>
       </footer>
     </div>
-    <dialog>
-      <form>
+    <dialog closedby="any" aria-labelledby="brief-title">
+      <form id="brief-form">
         <button type="button" class="close" aria-label="Close">×</button>
-        <label>LEON’S WORLD / BRIEF</label>
-        <h3 data-en="Tell me about your site">聊聊你的独立站</h3>
-        <select aria-label="Template">
+        <label for="brief-template">LEON’S WORLD / BRIEF</label>
+        <h3 id="brief-title" data-en="Tell me about your site">聊聊你的独立站</h3>
+        <select id="brief-template" name="template" aria-label="Template">
           <option data-en="Custom website">定制独立站</option>
           <option>Olea</option>
           <option>Forma</option>
           <option>Pulse</option>
+          <option data-en="Single-page website (US$299)">单页建站 (US$299)</option>
+          <option data-en="Corporate website (US$999)">企业站 (US$999)</option>
         </select>
-        <textarea
+        <input
+          type="text"
+          name="contact"
           required
-          maxlength="1000"
-          rows="5"
+          minlength="3"
+          maxlength="120"
+          autocomplete="email"
+          aria-label="Email or WeChat"
+          placeholder="你的邮箱或微信号（必填，用于回复方案）"
+        />
+        <input type="text" name="company" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true" />
+        <textarea
+          name="brief"
+          required
+          minlength="5"
+          maxlength="1500"
+          rows="4"
           aria-label="Project brief"
           placeholder="你的产品、目标市场、预算和计划上线时间…"
         ></textarea>
-        <p data-en="Open your email app to send, or copy the brief and email me at">
-          请在邮件应用中确认发送，或复制需求后发至
+        <p data-en="Submit directly here (usually replies within 24h), or email me at">
+          可直接在线提交（通常 24 小时内回复），或发邮件至
         </p>
         <a href="mailto:pandazhangnj@gmail.com">pandazhangnj@gmail.com</a>
         <div class="row">
-          <button class="pill blue" data-en="Open email ↗">打开邮件 ↗</button
-          ><button class="pill outline" type="button" id="copy" data-en="Copy brief">复制需求</button>
+          <button type="submit" class="pill blue" id="submit-brief" data-en="Send brief ↗">提交需求 ↗</button
+          ><button class="pill outline" type="button" id="mailto" data-en="Email app">邮件发送</button
+          ><button class="pill outline" type="button" id="copy" data-en="Copy">复制</button>
         </div>
-        <output></output>
+        <output role="status" aria-live="polite"></output>
       </form>
     </dialog>
   </body>
