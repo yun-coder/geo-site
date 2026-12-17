@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex,follow" />
     <meta name="theme-color" content="#101923" />
-    <title>Leon’s World · PayPal Checkout</title>
+    <title>Leon’s World · 银行转账</title>
     <link rel="icon" href="assets/beacon.svg" />
     <link rel="preload" as="font" href="assets/Manrope.woff2" type="font/woff2" crossorigin />
     <style>
@@ -21,10 +21,14 @@
         --white: #fffaf1;
         --muted: #c2cedb;
         --line: #ffffff24;
+        --surface: #101b2799;
         color-scheme: dark;
       }
       * {
         box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
       }
       body {
         margin: 0;
@@ -36,7 +40,7 @@
         font: 500 16px/1.65 Manrope, 'Microsoft YaHei', system-ui, sans-serif;
       }
       main {
-        width: min(92%, 580px);
+        width: min(92%, 620px);
         margin: auto;
         padding: 36px 0 64px;
       }
@@ -47,6 +51,12 @@
       }
       a:hover {
         color: #fff;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
       }
       .top {
         display: flex;
@@ -94,67 +104,195 @@
         flex-wrap: wrap;
         gap: 12px;
         font-size: 13.5px;
-        margin-bottom: 22px;
+        margin-bottom: 24px;
       }
-      form {
-        margin: 22px 0 12px;
+      .section-label {
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin: 22px 0 10px;
       }
-      label {
+      fieldset {
+        border: none;
+        padding: 0;
+        margin: 0;
+      }
+      legend {
+        padding: 0;
+      }
+      .plan-option {
         display: flex;
         gap: 12px;
         align-items: center;
         border: 1px solid var(--line);
-        background: #101b2799;
-        padding: 18px;
+        background: var(--surface);
+        padding: 16px 18px;
         border-radius: 16px;
-        margin: 12px 0;
+        margin: 10px 0;
         cursor: pointer;
         transition: border-color 0.2s, background 0.2s;
       }
-      label:hover {
+      .plan-option:hover {
         border-color: #ffe1ab66;
       }
-      label:has(:checked) {
+      .plan-option:has(:checked) {
         background: #ffe1ab14;
         border-color: var(--gold);
       }
-      input {
+      .plan-option input {
         accent-color: var(--gold);
       }
-      b {
+      .plan-option b {
         margin-left: auto;
         white-space: nowrap;
         color: var(--gold);
         font: 600 20px Georgia, serif;
       }
-      button {
+      .tablist {
+        display: flex;
+        gap: 6px;
+        border-bottom: 1px solid var(--line);
+        margin-top: 8px;
+        overflow-x: auto;
+      }
+      .tab {
+        position: relative;
+        flex: 1 0 auto;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font: 600 14.5px Manrope, 'Microsoft YaHei', system-ui, sans-serif;
+        padding: 12px 14px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 0.2s;
+      }
+      .tab:hover {
+        color: var(--white);
+      }
+      .tab[aria-selected='true'] {
+        color: var(--gold);
+      }
+      .tab[aria-selected='true']::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        border-block-end: 2px solid var(--gold);
+      }
+      .panels {
+        margin-top: 14px;
+      }
+      .panel-inner {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 6px 16px 12px;
+      }
+      .bank-list {
+        margin: 0;
+      }
+      .bank-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #ffffff14;
+      }
+      .bank-row:last-child {
+        border-bottom: none;
+      }
+      .bank-row dt {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.3;
+      }
+      .bank-row dd {
+        margin: 3px 0 0;
+        font-size: 15px;
+        color: var(--white);
+        overflow-wrap: anywhere;
+      }
+      .bank-row dd.mono {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+        font-weight: 600;
+        color: var(--gold);
+      }
+      .copy-btn {
+        border: 1px solid var(--line);
+        background: #172738cc;
+        color: var(--white);
+        font: 600 12.5px Manrope, 'Microsoft YaHei', system-ui, sans-serif;
+        padding: 6px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 0.2s, background 0.2s, color 0.2s;
+      }
+      .copy-btn:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .copy-btn.copied {
+        border-color: var(--gold);
+        background: #ffe1ab24;
+        color: var(--gold);
+      }
+      .panel-note {
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--muted);
+        margin: 8px 0 2px;
+        padding-top: 10px;
+        border-top: 1px dashed #ffffff1f;
+      }
+      .actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .btn-primary,
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font: 700 15.5px Manrope, 'Microsoft YaHei', system-ui, sans-serif;
+        padding: 14px 18px;
+        width: 100%;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s, color 0.2s;
+      }
+      .btn-primary {
         border: none;
         background: var(--gold);
         color: #161a1f;
-        font: 700 16px Manrope, system-ui, sans-serif;
-        padding: 15px;
-        width: 100%;
-        border-radius: 999px;
-        margin-top: 14px;
-        cursor: pointer;
-        transition: background 0.2s, opacity 0.2s;
       }
-      button:hover:not(:disabled) {
+      .btn-primary:hover {
         background: #fff1d3;
+        color: #161a1f;
       }
-      button:disabled {
-        opacity: 0.45;
-        cursor: default;
+      .btn-secondary {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--white);
+      }
+      .btn-secondary:hover {
+        border-color: var(--gold);
+        color: var(--gold);
       }
       #status {
         overflow-wrap: anywhere;
         color: var(--gold);
-        font-size: 14.5px;
+        font-size: 13.5px;
         min-height: 1.5em;
-        margin-top: 14px;
+        margin: 12px 0 0;
+        text-align: center;
       }
       .help {
-        margin-top: 18px;
+        margin-top: 14px;
         padding-top: 16px;
         border-top: 1px solid var(--line);
         font-size: 13.5px;
@@ -168,10 +306,10 @@
         <a class="brand" id="home-link" href="/"
           ><img src="assets/beacon.svg" alt="" width="30" height="30" />Leon<span>.</span></a
         >
-        <a class="chip" id="lang-switch" href="/pay?lang=en">EN</a>
+        <a class="chip" id="lang-switch" href="/pay?lang=en">English</a>
       </div>
       <div class="card">
-        <h1></h1>
+        <h1 id="title">项目付款</h1>
         <p id="note"></p>
         <nav>
           <a href="/packages">套餐详情</a>
@@ -179,11 +317,61 @@
           <a href="/privacy">隐私政策</a>
           <a href="/refund">退款政策</a>
         </nav>
-        <form hidden>
-          <label><input type="radio" name="plan" value="landing" required /><span></span><b></b></label>
-          <label><input type="radio" name="plan" value="business" required /><span></span><b></b></label>
-          <button disabled>PayPal</button>
-        </form>
+
+        <fieldset>
+          <legend class="section-label" id="step-plan">1. 选择建站套餐</legend>
+          <label class="plan-option">
+            <input type="radio" name="plan" value="landing" checked />
+            <span data-plan-name="landing">单页建站</span>
+            <b data-plan-price="landing">$299.00</b>
+          </label>
+          <label class="plan-option">
+            <input type="radio" name="plan" value="business" />
+            <span data-plan-name="business">企业站</span>
+            <b data-plan-price="business">$999.00</b>
+          </label>
+        </fieldset>
+
+        <div class="section-label" id="step-method">2. 选择银行转账方式</div>
+        <div class="tablist" role="tablist" aria-labelledby="step-method">
+          <button
+            type="button"
+            class="tab"
+            role="tab"
+            id="tab-wire"
+            aria-selected="true"
+            tabindex="0"
+            data-method="wire"
+          >
+            国际电汇 (USD)
+          </button>
+          <button
+            type="button"
+            class="tab"
+            role="tab"
+            id="tab-domestic"
+            aria-selected="false"
+            tabindex="-1"
+            data-method="domestic"
+          >
+            国内银行转账 (CNY)
+          </button>
+        </div>
+
+        <div class="panels">
+          <div role="tabpanel" id="panel-wire" aria-labelledby="tab-wire" data-panel="wire">
+            <div class="panel-inner" id="content-wire"></div>
+          </div>
+          <div role="tabpanel" id="panel-domestic" aria-labelledby="tab-domestic" data-panel="domestic" hidden>
+            <div class="panel-inner" id="content-domestic"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="copy-all">复制全部收款信息</button>
+          <a class="btn-primary" id="email-receipt" href="mailto:pandazhangnj@gmail.com">已转账，发送水单确认</a>
+        </div>
+
         <p id="status" role="status" aria-live="polite"></p>
         <div class="help">
           <span id="help-copy"></span>
@@ -192,110 +380,346 @@
       </div>
     </main>
     <script type="module">
+      // =========================================================================
+      // 在此处替换为您的真实收款银行信息（Replace placeholders with real details）
+      // =========================================================================
+      const CONTACT_EMAIL = 'pandazhangnj@gmail.com'
+
+      const PLANS = {
+        landing: { code: 'L', usd: '299.00', zh: '单页建站', en: 'Single-page website' },
+        business: { code: 'B', usd: '999.00', zh: '企业站', en: 'Corporate website' },
+      }
+
+      const BANK_ACCOUNTS = {
+        wire: {
+          beneficiaryName: 'Yunliang Zhang',
+          bankName: 'IFAST GLOBAL BANK LIMITED',
+          swiftCode: 'EZYRGB2LDPB',
+          iban: 'GB24EZYR04000100714779',
+          accountNumber: '00714779',
+          bankAddress: 'iFAST Global Bank Limited, SQB, 77 Marsh Wall, London E14 9SH',
+        },
+        // 如需开启国内人民币银行转账，取消下方注释并填写真实账户信息：
+        // domestic: {
+        //   accountName: '收款人姓名 / 户名',
+        //   bankName: '开户银行及支行名称',
+        //   accountNumber: '银行卡号 / 对公账号',
+        // },
+        domestic: null,
+      }
+      // =========================================================================
+
       const q = new URLSearchParams(location.search)
       const zh = (q.get('lang') || localStorage.getItem('leon-lang') || navigator.language)
         .toLowerCase()
         .startsWith('zh')
       const t = (a, b) => (zh ? a : b)
+
       document.documentElement.lang = zh ? 'zh-CN' : 'en'
-      const $ = (s) => document.querySelector(s),
-        form = $('form'),
-        btn = $('button'),
-        status = $('#status')
+      document.title = t('Leon’s World · 银行转账', 'Leon’s World · Bank Transfer')
+
+      const $ = (s) => document.querySelector(s)
+      const statusEl = $('#status')
+      const copyAllBtn = $('#copy-all')
+      const emailBtn = $('#email-receipt')
+      const tabs = [...document.querySelectorAll('[role="tab"]')]
+      const panels = [...document.querySelectorAll('[role="tabpanel"]')]
+      const planInputs = [...document.querySelectorAll('input[name="plan"]')]
+
       $('#home-link').href = zh ? '/?lang=zh' : '/?lang=en'
       $('#lang-switch').href = zh ? '/pay?lang=en' : '/pay?lang=zh'
       $('#lang-switch').textContent = zh ? 'English' : '中文'
-      $('h1').textContent = t('项目付款', 'Project checkout')
+      $('#title').textContent = t('项目付款', 'Project payment')
       $('#note').textContent = t(
-        '请先与 Leon 确认项目范围和交付时间，再选择约定的建站套餐。一次性美元付款，付款后请保留交易编号。',
-        'Confirm scope and delivery with Leon before choosing your agreed package. One-time payment in USD.',
+        '请先与 Leon 确认项目范围和交付时间，再选择约定的建站套餐并完成银行转账。套餐均为一次性美元报价。',
+        'Confirm scope and delivery with Leon before choosing your agreed package and sending a bank transfer. One-time prices in USD.',
       )
+      $('#step-plan').textContent = t('1. 选择建站套餐', '1. Select your package')
+      $('#step-method').textContent = t('2. 选择银行转账方式', '2. Choose transfer method')
+      $('#tab-domestic').textContent = t('国内银行转账 (CNY)', 'Domestic transfer (CNY)')
+      $('#tab-wire').textContent = t('国际电汇 (USD)', 'International wire (USD)')
+      copyAllBtn.textContent = t('复制全部收款信息', 'Copy all bank details')
+      emailBtn.textContent = t('已转账，邮件发送水单确认', 'I’ve transferred — email receipt')
       $('#help-copy').textContent = t(
-        '若 PayPal 付款邮箱与沟通邮箱不同，付款后请邮件告知交易编号：',
-        'If your PayPal email differs from our thread, email your transaction ID to ',
+        '转账完成后请保留回执或水单截图；若未能自动打开邮件客户端，请直接发送至：',
+        'Keep your transfer receipt. If your email app does not open, send your receipt and reference to ',
       )
-      async function api(body) {
-        const res = await fetch(
-          '/api/paypal',
-          body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {},
-        )
-        if (!res.ok) throw Error()
-        return res.json()
-      }
-      if (!zh)
+
+      if (!zh) {
         document.querySelectorAll('nav a').forEach((a, i) => {
           a.href += '-en'
           a.textContent = ['Packages', 'Terms', 'Privacy', 'Refunds'][i]
         })
-      const unknown = t(
-        '付款状态待核实。请勿重复付款，请查看 PayPal 记录或联系我。',
-        'Payment unconfirmed. Do not pay again. Check PayPal activity or contact me.',
-      )
-      const offline = t('在线收款暂未开放，请邮件联系我。', 'Online checkout is unavailable. Please email me.')
-      try {
-        if (q.has('approved')) {
-          status.textContent = t('正在核实付款…', 'Verifying payment…')
-          const data = await api({ action: 'capture', id: q.get('token') })
-          if (!data.receipt) throw Error()
-          localStorage.removeItem('geo-pending')
-          $('h1').textContent = t('付款成功', 'Payment received')
-          $('#note').textContent = 'USD $' + data.amount
-          status.textContent =
-            t('请保留交易编号并邮件联系我确认项目安排：', 'Save this transaction ID and email me to arrange delivery: ') +
-            data.receipt
-        } else {
-          const data = await api()
-          for (const field of form.querySelectorAll('input')) {
-            field.nextElementSibling.textContent =
-              field.value === 'landing' ? t('单页建站', 'Single-page website') : t('企业站', 'Corporate website')
-            field.parentElement.querySelector('b').textContent = '$' + data.plans[field.value]
-          }
-          form.hidden = false
-          btn.disabled = !data.ready
-          btn.textContent = (data.sandbox ? 'TEST · ' : '') + t('前往 PayPal 付款', 'Continue to PayPal')
-          status.textContent = !data.ready
-            ? offline
-            : q.has('cancel')
-              ? t('已取消付款。', 'Checkout canceled.')
-              : ''
-          const pending = JSON.parse(localStorage.getItem('geo-pending') || 'null')
-          if (data.ready && pending && Date.now() < pending.until) {
-            form.plan.value = pending.plan
-            status.textContent = t('继续上次待付款订单 ', 'Resume pending order ') + pending.id
-          }
-          form.onsubmit = async (e) => {
-            e.preventDefault()
-            btn.disabled = true
-            const plan = form.plan.value
-            const change = !!pending && pending.plan !== plan
-            if (change && !confirm(t('更换套餐并创建新订单？', 'Change package and start a new order?'))) {
-              btn.disabled = false
-              return
-            }
-            try {
-              const result = await api({ action: 'create', plan, change })
-              if (result.id)
-                localStorage.setItem(
-                  'geo-pending',
-                  JSON.stringify({
-                    plan,
-                    id: result.id,
-                    until: pending?.id === result.id ? pending.until : Date.now() + 10800000,
-                  }),
-                )
-              location.assign(result.url)
-            } catch {
-              status.textContent = pending ? unknown : offline
-              btn.disabled = false
-            }
-          }
-          window.onpageshow = (e) => {
-            if (e.persisted) location.reload()
+      }
+
+      for (const [key, info] of Object.entries(PLANS)) {
+        const nameEl = document.querySelector(`[data-plan-name="${key}"]`)
+        const priceEl = document.querySelector(`[data-plan-price="${key}"]`)
+        if (nameEl) nameEl.textContent = zh ? info.zh : info.en
+        if (priceEl) priceEl.textContent = '$' + info.usd
+      }
+
+      // Generate or restore a stable reference code per plan for easy reconciliation
+      function getReference(planKey) {
+        const storageKey = 'geo-ref-' + planKey
+        let saved = null
+        try {
+          saved = localStorage.getItem(storageKey)
+        } catch {}
+        if (saved && /^LW-[LB]-[A-Z0-9]{4,8}$/.test(saved)) return saved
+        const bytes = new Uint8Array(3)
+        crypto.getRandomValues(bytes)
+        const token = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase()
+        const ref = `LW-${PLANS[planKey].code}-${token}`
+        try {
+          localStorage.setItem(storageKey, ref)
+        } catch {}
+        return ref
+      }
+
+      function getFields(method, planKey) {
+        const plan = PLANS[planKey]
+        const ref = getReference(planKey)
+        if (method === 'domestic') {
+          if (!BANK_ACCOUNTS.domestic) return null
+          return {
+            rows: [
+              { label: t('收款户名', 'Account holder'), value: BANK_ACCOUNTS.domestic.accountName },
+              { label: t('开户银行', 'Bank & branch'), value: BANK_ACCOUNTS.domestic.bankName },
+              { label: t('银行账号', 'Account number'), value: BANK_ACCOUNTS.domestic.accountNumber, mono: true },
+              { label: t('对应报价', 'Package price'), value: `USD $${plan.usd}`, mono: true },
+              { label: t('转账附言（参考号）', 'Transfer memo / reference'), value: ref, mono: true },
+            ],
+            note: t(
+              '请按转账前与 Leon 确认的人民币等值金额汇款，并在附言中填写上方参考号。国内转账通常实时或 1 个工作日内到账。',
+              'Please remit the CNY equivalent confirmed with Leon before sending, and include the reference above in your memo.',
+            ),
           }
         }
-      } catch {
-        status.textContent = q.has('approved') ? unknown : offline
+        return {
+          rows: [
+            { label: t('收款人姓名 (Beneficiary)', 'Name of the account'), value: BANK_ACCOUNTS.wire.beneficiaryName },
+            { label: t('收款银行 (Bank Name)', 'Bank name'), value: BANK_ACCOUNTS.wire.bankName },
+            { label: 'BIC / SWIFT', value: BANK_ACCOUNTS.wire.swiftCode, mono: true },
+            { label: 'IBAN', value: BANK_ACCOUNTS.wire.iban, mono: true },
+            { label: t('银行账号 (Account Number)', 'Account number'), value: BANK_ACCOUNTS.wire.accountNumber, mono: true },
+            { label: t('银行地址 (Bank Address)', 'Bank address'), value: BANK_ACCOUNTS.wire.bankAddress },
+            { label: t('电汇金额', 'Amount (USD)'), value: `USD $${plan.usd}`, mono: true },
+            { label: t('电汇附言（参考号）', 'Wire memo / reference'), value: ref, mono: true },
+          ],
+          note: t(
+            '请在电汇附言中填写上方参考号以便快速核对。国际电汇通常需 1–3 个工作日到账；若产生汇出/中间行手续费，请选择 OUR 或确保全额到账。',
+            'Include the reference above in your wire memo for quick matching. International wires typically settle in 1–3 business days. Please cover bank/intermediary fees (OUR) so the full USD amount arrives.',
+          ),
+        }
       }
+
+      async function copyText(text) {
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(text)
+            return true
+          } catch {}
+        }
+        const area = document.createElement('textarea')
+        area.value = text
+        area.setAttribute('readonly', '')
+        area.style.position = 'fixed'
+        area.style.opacity = '0'
+        document.body.append(area)
+        area.select()
+        let ok = false
+        try {
+          ok = document.execCommand('copy')
+        } catch {}
+        area.remove()
+        return ok
+      }
+
+      let statusTimer = 0
+      function announce(msg) {
+        statusEl.textContent = msg
+        clearTimeout(statusTimer)
+        statusTimer = setTimeout(() => {
+          statusEl.textContent = ''
+        }, 3200)
+      }
+
+      function renderPanel(method, planKey) {
+        const container = $(`#content-${method}`)
+        const data = getFields(method, planKey)
+        if (!data) {
+          const p = document.createElement('p')
+          p.className = 'panel-note'
+          p.style.borderTop = 'none'
+          p.style.margin = '10px 0 6px'
+          p.style.paddingTop = '0'
+          p.textContent = t(
+            '如需使用国内银行人民币转账，请邮件联系 pandazhangnj@gmail.com 获取最新收款账号，或切换至「国际电汇 (USD)」。',
+            'For domestic CNY bank transfers, please email pandazhangnj@gmail.com to request the current account details, or switch to International wire (USD).',
+          )
+          container.replaceChildren(p)
+          return
+        }
+        const { rows, note } = data
+        const dl = document.createElement('dl')
+        dl.className = 'bank-list'
+
+        for (const row of rows) {
+          const wrap = document.createElement('div')
+          wrap.className = 'bank-row'
+
+          const info = document.createElement('div')
+          const dt = document.createElement('dt')
+          dt.textContent = row.label
+          const dd = document.createElement('dd')
+          if (row.mono) dd.className = 'mono'
+          dd.textContent = row.value
+          info.append(dt, dd)
+
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.className = 'copy-btn'
+          btn.textContent = t('复制', 'Copy')
+          btn.setAttribute('aria-label', `${t('复制', 'Copy')} ${row.label}`)
+          btn.addEventListener('click', async () => {
+            const ok = await copyText(row.value)
+            if (ok) {
+              btn.textContent = t('已复制', 'Copied')
+              btn.classList.add('copied')
+              announce(t(`已复制：${row.label}`, `Copied: ${row.label}`))
+              setTimeout(() => {
+                btn.textContent = t('复制', 'Copy')
+                btn.classList.remove('copied')
+              }, 1800)
+            } else {
+              announce(t('复制失败，请手动选中复制。', 'Copy failed. Please select and copy manually.'))
+            }
+          })
+
+          wrap.append(info, btn)
+          dl.append(wrap)
+        }
+
+        const p = document.createElement('p')
+        p.className = 'panel-note'
+        p.textContent = note
+
+        container.replaceChildren(dl, p)
+      }
+
+      let activeMethod = zh && BANK_ACCOUNTS.domestic ? 'domestic' : 'wire'
+      const requestedPlan = q.get('plan')
+      if (requestedPlan && Object.hasOwn(PLANS, requestedPlan)) {
+        const input = planInputs.find((i) => i.value === requestedPlan)
+        if (input) input.checked = true
+      }
+      const requestedMethod = q.get('method')
+      if (requestedMethod === 'domestic' || requestedMethod === 'wire') {
+        activeMethod = requestedMethod
+      }
+
+      function currentPlan() {
+        return planInputs.find((i) => i.checked)?.value || 'landing'
+      }
+
+      function updateEmailLink() {
+        const planKey = currentPlan()
+        const plan = PLANS[planKey]
+        const ref = getReference(planKey)
+        const hasAccount = activeMethod === 'wire' || !!BANK_ACCOUNTS.domestic
+        copyAllBtn.hidden = !hasAccount
+        const methodLabel =
+          activeMethod === 'domestic'
+            ? t('国内银行转账 (CNY)', 'Domestic bank transfer (CNY)')
+            : t('国际电汇 (USD)', 'International wire (USD)')
+        if (!hasAccount) {
+          emailBtn.textContent = t('邮件获取国内收款账号', 'Email for domestic account')
+          const subject = t(`[获取收款账号] ${plan.zh} - ${ref}`, `[Bank details request] ${plan.en} - ${ref}`)
+          const body = t(
+            `Leon 你好，\n\n我希望通过国内银行人民币转账支付：\n- 套餐：${plan.zh}（USD $${plan.usd}）\n- 参考号：${ref}\n\n请告知收款账号与对应人民币金额，谢谢！`,
+            `Hi Leon,\n\nI would like to pay via domestic CNY bank transfer:\n- Package: ${plan.en} (USD $${plan.usd})\n- Reference: ${ref}\n\nPlease share the account details and CNY amount. Thanks!`,
+          )
+          emailBtn.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+          return
+        }
+        emailBtn.textContent = t('已转账，邮件发送水单确认', 'I’ve transferred — email receipt')
+        const subject = t(
+          `[转账确认] ${plan.zh} - ${ref}`,
+          `[Transfer receipt] ${plan.en} - ${ref}`,
+        )
+        const body = t(
+          `Leon 你好，\n\n我已完成银行转账，请查收附件中的水单/回执截图：\n- 套餐：${plan.zh}\n- 报价：USD $${plan.usd}\n- 转账方式：${methodLabel}\n- 附言参考号：${ref}\n- 转账日期：\n- 付款人户名：\n\n谢谢！`,
+          `Hi Leon,\n\nI have completed the bank transfer. Please find the receipt attached:\n- Package: ${plan.en}\n- Amount: USD $${plan.usd}\n- Method: ${methodLabel}\n- Reference: ${ref}\n- Transfer date:\n- Sender name:\n\nThanks!`,
+        )
+        emailBtn.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+      }
+
+      function selectMethod(method, focusTab = false) {
+        activeMethod = method
+        for (const tab of tabs) {
+          const selected = tab.dataset.method === method
+          tab.setAttribute('aria-selected', String(selected))
+          tab.tabIndex = selected ? 0 : -1
+          if (selected && focusTab) tab.focus()
+        }
+        for (const panel of panels) {
+          const selected = panel.dataset.panel === method
+          panel.hidden = !selected
+        }
+        updateEmailLink()
+      }
+
+      function renderAll() {
+        const planKey = currentPlan()
+        renderPanel('domestic', planKey)
+        renderPanel('wire', planKey)
+        updateEmailLink()
+      }
+
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => selectMethod(tab.dataset.method))
+        tab.addEventListener('keydown', (e) => {
+          const idx = tabs.indexOf(tab)
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault()
+            const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length]
+            selectMethod(next.dataset.method, true)
+          } else if (e.key === 'Home') {
+            e.preventDefault()
+            selectMethod(tabs[0].dataset.method, true)
+          } else if (e.key === 'End') {
+            e.preventDefault()
+            selectMethod(tabs[tabs.length - 1].dataset.method, true)
+          }
+        })
+      }
+
+      for (const input of planInputs) {
+        input.addEventListener('change', renderAll)
+      }
+
+      copyAllBtn.addEventListener('click', async () => {
+        const planKey = currentPlan()
+        const plan = PLANS[planKey]
+        const data = getFields(activeMethod, planKey)
+        if (!data) return
+        const { rows } = data
+        const header =
+          activeMethod === 'domestic'
+            ? t(`Leon’s World · 国内银行转账 (${plan.zh})`, `Leon’s World · Domestic Transfer (${plan.en})`)
+            : t(`Leon’s World · 国际电汇 (${plan.zh})`, `Leon’s World · International Wire (${plan.en})`)
+        const text = [header, ...rows.map((r) => `${r.label}: ${r.value}`)].join('\n')
+        const ok = await copyText(text)
+        announce(
+          ok
+            ? t('已复制当前全部收款信息。', 'All bank details copied.')
+            : t('复制失败，请手动复制。', 'Copy failed. Please copy manually.'),
+        )
+      })
+
+      renderAll()
+      selectMethod(activeMethod)
     </script>
   </body>
 </html>
